@@ -1,0 +1,27 @@
+<section class="hero" id="home">
+<canvas id="ocean" aria-hidden="true"></canvas>
+
+<div class="identity">
+
+<h1 aria-label="CoBun Oven">
+<svg viewBox="0 -2 771 106" fill="currentColor" aria-hidden="true" fill-rule="evenodd" xmlns="http://www.w3.org/2000/svg">
+<defs><path id="ring" d="M50 0C21 0 1 23 1 51C1 79 22 101 50 101C79 101 99 78 99 50C99 22 78 0 50 0ZM48 3C70 3 82 25 82 54C82 81 70 98 52 98C31 98 18 77 18 47C18 20 30 3 48 3Z"/>
+<path id="en" d="M0 99V97C8 96 10 95 10 87V49C10 42 8 40 0 39V37L21 31H23V45Q34 31 48 31C62 31 69 40 69 55V87C69 95 71 96 79 97V99H46V97C54 96 56 95 56 87V55C56 43 51 38 42 38Q32 38 23 49V87C23 95 25 96 33 97V99Z"/></defs>
+<path d="M87 5V32H85Q78 3 52 3C30 3 18 24 18 49C18 78 32 97 54 97Q78 97 87 69H89L86 93Q70 101 51 101C22 101 1 80 1 51C1 23 23 0 52 0C70 0 78 5 82 5Q85 5 86 3Z"/>
+<use href="#ring" transform="translate(96 31) scale(.704 .693)"/>
+<path transform="translate(170)" d="M0 2H42C65 2 78 11 78 25C78 37 69 44 55 47C74 49 85 58 85 72C85 89 70 99 45 99H0V97C11 96 13 94 13 85V16C13 7 11 5 0 4ZM28 5V46H40C56 46 62 39 62 25C62 11 53 5 39 5ZM28 49V85Q28 96 41 96C60 96 68 89 68 73C68 56 57 49 39 49Z"/>
+<path transform="translate(258)" d="M0 33L23 32V77C23 89 28 94 37 94Q47 94 56 83V47Q56 36 45 35V33L69 32V84Q69 93 79 93V95L57 101H56V87Q45 101 31 101C17 101 10 93 10 78V47Q10 36 0 35Z"/>
+<use href="#en" x="340"/><use href="#ring" x="453"/>
+<path transform="translate(553)" d="M0 33H33V35Q22 35 26 45L43 84L57 48Q62 36 49 35V33H74V35Q66 36 61 47L39 101H36L11 46Q7 36 0 35Z"/>
+<path transform="translate(625)" d="M62 81Q52 101 32 101C14 101 1 87 1 67C1 46 16 31 34 31C51 31 61 42 62 60H14C14 80 23 93 39 93Q52 93 60 80ZM14 57H48Q48 34 33 34Q17 34 14 57Z"/>
+<use href="#en" x="691"/>
+</svg></h1>
+<p data-cn="我们是一家独立 AI 实验室，&#10;研究空间智能，开发编程工具。">An independent AI lab researching spatial intelligence and building tools for developers.</p>
+
+</div>
+<div class="herofoot">
+<div class="scenery">
+<button id="sky" aria-label="Change sky" data-label="换一片天" aria-controls="skies" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 15a6 6 0 0 1 12 0M2 15h20M6 19h12M10 22h4M12 2v3M3.6 6l2 2M20.4 6l-2 2"/></svg><span data-cn="换一片天">Change sky</span><i></i></button>
+<div id="skies" hidden><button data-scene="0" aria-pressed="true"><b></b><span data-cn="余晖">Sunset</span></button><button data-scene="1" aria-pressed="false"><b></b><span data-cn="极光">Aurora</span></button><button data-scene="2" aria-pressed="false"><b></b><span data-cn="流星雨">Meteors</span></button><button data-scene="3" aria-pressed="false"><b></b><span data-cn="蓝眼泪">Sea glow</span></button></div>
+</div><a class="journeyLink" href="#lab"><span data-cn="走进实验室">Explore the lab</span><i aria-hidden="true"></i></a><div class="soundtools"><button id="restore" hidden aria-label="Reset scene" data-label="恢复原景"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button><button id="sound" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M3 11v2M7.5 7v10M12 3v18M16.5 7v10M21 11v2"/></svg><span data-cn="弹奏海浪">Play the sea</span></button><button id="motion" aria-label="Pause waves" aria-pressed="false"><i></i></button></div></div><div id="cue" role="status"></div><canvas id="trails" aria-hidden="true"></canvas>
+</section>

@@ -1,0 +1,27 @@
+<article class="wrap product" id="cobun">
+<div class="copy"><h1 class="productTitle"><svg viewBox="0 0 28 24"><path d="M2 17C2 8 7 4 14 4S26 9 26 17Q26 21 22 21H6Q2 21 2 17Z"/><path d="M10 5Q9 9 12 11M16 5Q15 9 18 11"/></svg>CoBun</h1>
+<h2 class="pitch" data-cn="开源 AI 编程助手">An open-source coding agent</h2>
+<p data-cn="在本地项目里提问，把对话变成任务，再逐行检查代码改动。">Ask about your codebase, turn the conversation into a task, and review each change in your local project.</p>
+<div class="actions"><a class="solid" data-cn="下载 CoBun" href="https://github.com/CoBun-Oven/CoBun/releases/latest" target="_blank" rel="noopener">Download CoBun</a><button class="film" id="watch"><i></i><span data-cn="看短片">Watch film</span> <small>0:16</small></button></div>
+<div class="textlinks"><a href="https://github.com/CoBun-Oven/CoBun" target="_blank" rel="noopener" data-cn="源代码">Source code</a><a data-cn="使用指南" href="https://github.com/CoBun-Oven/CoBun/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User guide</a><a data-cn="国内下载" href="https://cnb.cool/CoBun-Oven/CoBun/-/releases" target="_blank" rel="noopener" class="china">China mirror</a></div>
+
+<p class="minor" data-cn="支持 macOS、Windows、Linux 和命令行">macOS, Windows, Linux and CLI</p></div>
+<div class="workbench">
+<canvas id="threads" aria-hidden="true"></canvas>
+<div class="preview" id="workspace" hidden><button class="view" id="expand" aria-label="Enlarge CoBun"><img src="/media/ui.png" alt="CoBun desktop showing how to test a draft recovery change" width="1950" height="1170"></button>
+<div class="seg"><button data-cn="浅色" aria-pressed="true" data-theme="ui">Light</button><button aria-pressed="false" data-theme="dark" data-cn="深色">Dark</button></div>
+</div>
+<div class="window" id="walk">
+<div class="topbar"><span class="dots" aria-hidden="true"></span><strong data-cn="按项目保留草稿">Keep drafts by project</strong><span class="badge" data-cn="演示">Demo</span></div>
+<div class="inside">
+<aside aria-hidden="true"><b data-cn="项目">Projects</b><span class="folder">CoBun</span><span class="active">draft.ts</span><span>workspace.ts</span><span class="folder">Atlas</span></aside>
+<div class="conversation">
+<div class="chat" data-cn="切到别的项目再回来，我的草稿怎么没了？">Why do I lose my draft when I switch projects?</div>
+<div class="reply"><b><svg viewBox="0 0 28 24"><path d="M2 17C2 8 7 4 14 4S26 9 26 17Q26 21 22 21H6Q2 21 2 17Z"/><path d="M10 5Q9 9 12 11M16 5Q15 9 18 11"/></svg>CoBun</b><div id="progress" role="status"></div></div>
+<div id="drafts" hidden><div><button data-draft="CoBun" aria-pressed="true">CoBun</button><button data-draft="Atlas" aria-pressed="false">Atlas</button></div><input id="draft" maxlength="120" autocomplete="off" spellcheck="false"></div>
+<div class="run"><button id="again" hidden data-cn="重来">Restart</button><button id="next"></button></div>
+</div>
+</div></div>
+<div class="modes"><button data-view="walk" aria-pressed="true" data-cn="体验任务">Try a task</button><button data-view="workspace" aria-pressed="false" data-cn="桌面预览">Desktop view</button></div>
+</div>
+</article><dialog id="viewer"><button id="close" aria-label="Close">×</button><video controls playsinline preload="none" src="/media/film.mp4" aria-label="CoBun First Bite"></video><img alt="CoBun desktop"><p data-cn="概念短片。输入、改动和测试过程为动画演示。">Concept film. Typing, code changes and test results are animated illustrations.</p></dialog>

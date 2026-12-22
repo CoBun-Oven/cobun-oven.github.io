@@ -1,0 +1,20 @@
+<article class="wrap product hearth" id="hearth">
+<div class="copy"><h1 class="productTitle"><svg viewBox="0 0 28 24"><path d="M14 2C14 9 5 10 6 16C7 24 21 24 22 16Q23 13 19 8Q19 11 17 12Q18 6 14 2Z"/><path d="M14 14Q8 21 14 22Q20 21 14 14Z"/></svg>Hearth</h1>
+<h2 class="pitch" data-cn="统一的模型 API 工作台">One workspace for model APIs</h2>
+<p data-cn="创建密钥，接入模型，查看每次调用的用量和费用。已有应用可沿用兼容 OpenAI 的 SDK。">Connect your app with an OpenAI-compatible SDK. Manage API keys and track usage and costs for each request.</p>
+<div class="actions"><a class="solid" href="https://api.norabrown.studio/portal/" target="_blank" rel="noopener" data-cn="打开工作台">Open workspace</a><button class="line" id="connect" data-cn="查看接入代码">See API code</button></div>
+</div>
+<div class="ember">
+<canvas id="fire" aria-hidden="true"></canvas>
+<div class="promptbox">
+<div class="meter"><label><span data-cn="模拟模型">Demo model</span><select id="model"><option value="0">Swift</option><option value="1">Lyric</option></select></label><span id="usage" role="status"></span></div>
+<div class="verse"><p id="result" role="status"></p><button id="put" data-cn="写在首页" hidden>Send to the sea</button></div>
+<div class="desk"><div class="options"><button data-poem="0" aria-pressed="true" data-cn="月亮">Moon</button><button data-poem="1" aria-pressed="false" data-cn="余晖">Dusk</button><button data-poem="2" aria-pressed="false" data-cn="潮汐">Tide</button></div>
+<button id="send" data-cn="发送请求">Send request</button></div>
+<p class="note" data-cn="模型、回复和用量均为模拟，不消耗额度。">Simulated models, responses and usage. No credits used.</p></div>
+<div class="sdk" hidden><button class="exit-code" data-cn="返回演示">Back to demo</button>
+<div class="codebox"><div class="row"><span data-cn="查询可用模型">List available models</span><button id="copy" data-cn="复制">Copy</button></div>
+<pre><code id="code"></code></pre>
+</div>
+<div class="seg"><button data-sdk="python" aria-pressed="true">Python</button><button data-sdk="js" aria-pressed="false">Node.js</button></div></div></div>
+</article>
