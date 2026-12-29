@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
@@ -15,22 +17,67 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - name: Read stable public CoBun releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sync-releases.mjs
       - name: Build and check the site
         run: |
+          node --test scripts/journal.test.mjs
           node build.mjs
           node build.mjs --check
           node check-growth.mjs
+      - name: Skip unchanged scheduled deployments
+        id: compare
+        run: |
+          publish=true
+          if [ "${{ github.event_name }}" = schedule ] &&
+            curl -fsSL --max-time 20 https://cobun-oven.github.io/updates/feed.json -o "$RUNNER_TEMP/published.json" &&
+            cmp -s "$RUNNER_TEMP/published.json" dist/updates/feed.json
+          then
+            publish=false
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
+        if: steps.compare.outputs.publish == 'true'
         with:
           path: dist
+  safari:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Check the packaged site in native Safari
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C "$RUNNER_TEMP/site"
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          driver=$!
+          python3 -m http.server 8197 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server" "$driver" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:4444/status
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8197/ -o /dev/null
+          node scripts/pages-safari.mjs
   deploy:
     runs-on: ubuntu-latest
-    needs: build
+    needs: safari
     permissions:
       pages: write
       id-token: write

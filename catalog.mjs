@@ -1,10 +1,6 @@
-// [English, 简体中文]. A reusable entry needs slug, title and description.
-// Optional fields: body (array of bilingual paragraphs), link, date (ISO), topic.
-// A bespoke product can specify a view under views/ and an art style.
-export const products = [
- {slug:'cobun',title:['CoBun','CoBun'],description:['An open-source coding agent for local projects.','面向本地项目的开源 AI 编程助手。'],view:'cobun',art:'bun'},
- {slug:'hearth',title:['Hearth','Hearth'],description:['One workspace for model APIs, usage and costs.','接入模型 API，统一管理用量和费用。'],view:'hearth',art:'fire'}
-]
+import {products} from './content/products.mjs'
+import {updates} from './content/journal.mjs'
+export {products,updates}
 export const topics = [
  {slug:'spatial-intelligence',featured:true,mode:1,title:['Spatial intelligence','空间智能'],
   description:['Can a model reason directly about geometry?','模型能直接理解几何关系吗？'],
@@ -21,4 +17,3 @@ export const topics = [
 ]
 export const publications = []
 export const models = []
-export const updates = []

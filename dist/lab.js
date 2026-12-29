@@ -6,16 +6,16 @@
  let applied=0, poem=0, line=-1, phase='ready',requestId=0;
  let cueTimer;
  const poems=[
- ['The moon leaves a silver door ajar.','月亮给海留了一道门。'],
- ['Evening folds its gold into the waves.','黄昏把最后一寸金色折进浪里。'],
- ['The shore remembers every return.','每一次归来，岸都记得。']
+ ['The moon leaves a silver door ajar','月亮给海留了一道门'],
+ ['Evening folds its gold into the waves','黄昏把最后一寸金色折进浪里'],
+ ['The shore remembers every return','每一次归来，岸都记得']
  ];
  function cue(en,zh){const hint=$('#cue');hint.textContent=T(en,zh);hint.classList.add('show');clearTimeout(cueTimer);cueTimer=setTimeout(()=>hint.classList.remove('show'),3100)}
  function select(group,target){all(group).forEach(a=>a.setAttribute('aria-pressed',String(a===target)))}
  function animate(e){if(!reduce.matches)e.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.16,1,.25,1)'})}
 function linesForHome(){return [
    poems,
-   [['A crescent catches on a thread of tide.','一弯月，挂在潮水的银线上。'],['The sun goes down in a thousand copper coins.','落日碎成一千枚铜币，沉入海底。'],['The waves return to finish yesterday’s sentence.','潮水回来，把昨天的话说完。']]
+   [['A crescent catches on a thread of tide','一弯月，挂在潮水的银线上'],['The sun goes down in a thousand copper coins','落日碎成一千枚铜币，沉入海底'],['The waves return to finish yesterday’s sentence','潮水回来，把昨天的话说完']]
  ];}
  if(home){
  function noteTitle(){
@@ -28,7 +28,7 @@ function linesForHome(){return [
  sky.onclick=()=>choose(skies.hidden);
  document.addEventListener('click',e=>{if(!e.target.closest('.scenery'))choose(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skies.hidden){choose(false);sky.focus()}});
- function paintScene(i){applied=i;try{sessionStorage.setItem('oven-sky',String(i))}catch{}renderScene(i);select('[data-scene]',all('[data-scene]')[i]);noteTitle()}
+ function paintScene(i){applied=i;home.dataset.sky=String(i);try{sessionStorage.setItem('oven-sky',String(i))}catch{}renderScene(i);select('[data-scene]',all('[data-scene]')[i]);noteTitle()}
  all('[data-scene]').forEach(b=>b.onclick=()=>{paintScene(+b.dataset.scene);choose(false);sky.focus({preventScroll:true});animate($('#ocean'))});
  $('#restore').onclick=()=>{line=-1;paintScene(0);animate(name);sky.focus({preventScroll:true})};
  let saved=0;try{saved=Number(sessionStorage.getItem('oven-sky'))}catch{}
@@ -70,7 +70,10 @@ function linesForHome(){return [
    input.setAttribute('aria-label',project+T(' draft',' 草稿'));
    progress.innerHTML=pages[step][0];next.textContent=pages[step][1];
    $('#again').hidden=step===0||step===4;
-   $('#walk').dataset.step=step;animate(progress)
+   $('#walk').dataset.step=step
+   $('#stepNumber').textContent=(step+1)+' / '+pages.length
+   $('#walk').style.setProperty('--complete',(step+1)/pages.length)
+   animate(progress)
  }
  function testDrafts(){
    const drafts=new Map();
@@ -88,16 +91,25 @@ function linesForHome(){return [
  if($('#connect'))$('#connect').onclick=()=>{sdk(true);const area=$('.ember'),rect=area.getBoundingClientRect();if(rect.bottom>innerHeight||rect.top<68)area.scrollIntoView({block:'start'})};
  $('.exit-code').onclick=()=>sdk(false);
  const model=$('#model'),put=$('#put'),usage=$('#usage');
+ // Sample token counts and USD per million tokens. No provider request or billing.
+ const demoRates=[{input:1,output:4,counts:[18,17,16]},{input:3,output:12,counts:[22,24,21]}]
  const lines=linesForHome();
  const answer=()=>lines[+model.value][poem];
  function status(){
-  const prompts=[['Write a line about the moon.','写一句关于月亮的诗。'],['Capture the last light of day.','写一句关于余晖的诗。'],['Write about the returning tide.','写一句关于潮汐的诗。']];
+  const prompts=[['Write a line about the moon','写一句关于月亮的诗'],['Capture the last light of day','写一句关于余晖的诗'],['Write about the returning tide','写一句关于潮汐的诗']];
   const running=phase==='running',done=phase==='done';
   send.textContent=running?T('Receiving…','接收中…'):done?T('Send again','再次发送'):T('Send request','发送请求');
   send.disabled=running;put.hidden=!done;
   response.textContent=phase==='ready'?T(...prompts[poem]):done?T(...answer()):'';
-  usage.textContent=done?[[18,17,16],[22,24,21]][+model.value][poem]+' tokens':running?T('Streaming','接收中'):'0 tokens';
+  const rate=demoRates[+model.value]
+  const total=rate.counts[poem],input=[8,7,7][poem],output=total-input
+  const fee=((input*rate.input+output*rate.output)/1e6).toFixed(6)
+  usage.textContent=done?total+' tokens':running?T('Streaming','接收中'):'0 tokens'
+  $('#receipt').textContent=done?
+   T(input+' in · '+output+' out · $'+fee,'输入 '+input+' · 输出 '+output+' · $'+fee):
+   T('Send to see usage and cost','发送后查看用量和费用')
   $('#hearth').classList.toggle('flow',running)
+  $('#hearth').dataset.skyline=poem
  }
  function stop(){requestId++;phase='ready';status()}
  all('[data-poem]').forEach(b=>b.onclick=()=>{poem=+b.dataset.poem;select('[data-poem]',b);stop();animate(response)});

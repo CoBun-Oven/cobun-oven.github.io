@@ -1,14 +1,13 @@
 (()=>{
  const q=s=>document.querySelector(s)
- const root=q('.voyage'),hero=q('.front .hero'),dock=q('.dock'),titles=q('.chapters')
+ const root=q('.voyage'),dock=q('.dock'),titles=q('.chapters')
  const links=[...root.querySelectorAll('.chapterLink')]
  const panels=links.map(b=>document.getElementById(b.getAttribute('aria-controls')))
  const still=matchMedia('(prefers-reduced-motion: reduce)')
  const compact=matchMedia('(max-width:800px), (max-height:565px)')
- const film=q('#short'),trailer=q('#trailer'), shore=q('.tide')
- let active=-1,frame=0,centers=[],start=0,height=0,cover=0
+ const film=q('#short'),trailer=q('#trailer')
+ let active=-1,frame=0,centers=[],start=0,height=0
  const clamp=x=>Math.min(1,Math.max(0,x))
- const ease=x=>clamp(x)**2*(3-2*clamp(x))
  const rect=el=>el.getBoundingClientRect()
  function select(i){
   if(active===i)return
@@ -24,17 +23,6 @@
   let next=0
   for(let i=1;i<centers.length;i++)if(focus>(centers[i-1]+centers[i])*.5)next=i
   select(next)
-  if(hero){
-   const f=clamp(y/cover)
-   // One continuous shoreline follows the scroll, never trapping the wheel.
-   const move=still.matches?0:ease(f)
-   hero.style.setProperty('--drift',(move*cover*.22).toFixed(2)+'px')
-   hero.style.setProperty('--recede',still.matches?1:1-ease((f-.035)/.3))
-   hero.style.setProperty('--sail', (move*cover*.10).toFixed(2)+'px')
-   const rise=still.matches?0:Math.sin(Math.PI*f)
-   hero.style.setProperty('--crest',rise.toFixed(4))
-   shore.style.setProperty('--crest',rise.toFixed(4))
-  }
   if(compact.matches)return
   panels.forEach((panel,i)=>{
    const from=i?(centers[i-1]+centers[i])*.5:centers[i]-height*.38
@@ -44,7 +32,6 @@
  }
  function measure(){
   height=innerHeight
-  cover=hero?.offsetHeight||1
   start=scrollY+rect(root).top
   centers=panels.map(p=>{const r=rect(p);return scrollY+r.top+r.height*.5})
   if(!compact.matches){
@@ -70,13 +57,33 @@
    links[n].focus({preventScroll:true});go(n)
   }
  })
- if(film){
+ if(film&&trailer){
   const video=film.querySelector('video')
   trailer.onclick=()=>{film.showModal();video.currentTime=0;video.play().catch(()=>{})}
   film.querySelector('button').onclick=()=>film.close()
   film.onclick=e=>{if(e.target===film)film.close()}
   film.onclose=()=>video.pause()
  }
+ // WebKit may snap to #lab after Back instead of the selected product.
+ // Save the position on the departing history entry, never on a shared URL.
+ const destinations=[...document.querySelectorAll('.voyage .blurb a,.objects a.spot:not(.painting)')]
+ destinations.forEach((link,index)=>link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+  const visit={index,keyboard:event.detail===0,x:innerWidth,y:scrollY,viewport:innerHeight}
+  history.replaceState({...history.state,visit},'')
+ }))
+ window.addEventListener('pageshow',event=>{
+  const visit=history.state?.visit
+  if(!visit||!destinations[visit.index])return
+  history.replaceState({...history.state,visit:null},'')
+  if(!event.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')return
+  if(visit.x!==innerWidth||visit.viewport!==innerHeight)return
+  requestAnimationFrame(()=>{
+   window.scrollTo({top:visit.y,behavior:'instant'})
+   measure()
+   if(visit.keyboard)requestAnimationFrame(()=>destinations[visit.index].focus({preventScroll:true}))
+  })
+ })
  const observer=new ResizeObserver(measure)
  for(const el of [root,document.body,...panels,...links,...titles.querySelectorAll('.blurb')])observer.observe(el)
  document.addEventListener('locale',measure)
@@ -104,29 +111,29 @@ for(const canvas of document.querySelectorAll('[data-drawing]')){
   const swatches=['#e5ebf4','#e1ede5','#fae7d6']
   for(let i=0;i<3;i++){
    ctx.save()
-   ctx.translate(202+(i-1)*(73+tx*1.5+x*16),91+i*33+(i-1)*y*12)
-   ctx.rotate((i-1)*(.105+x*.05))
+   ctx.translate(202+(i-1)*(75+x*10),78+i*57+(i-1)*y*4)
+   ctx.rotate((i-1)*(.047+x*.025))
    ctx.shadowColor='#503b2f32';ctx.shadowBlur=26;ctx.shadowOffsetY=10
-   ctx.lineWidth=.8;rect(-121,-52,242,168,11,swatches[i],'#0001')
+   ctx.lineWidth=.8;rect(-121,-52,242,126,11,swatches[i],'#0001')
    ctx.shadowColor='transparent'
    for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(-106+11*j,-39,3.4,0,7);ctx.fillStyle=['#e38a78','#e6bb6c','#89b497'][j];ctx.fill()}
    ctx.fillStyle='#48403b';ctx.textAlign='center';ctx.font='10px Menlo,monospace'
    ctx.fillText(files[i],0,-36)
-   rect(-117,-26,234,138,8,'#fffdf9','#0000000c')
-   ctx.textAlign='left';ctx.font='500 14px "Helvetica Neue",sans-serif';ctx.fillStyle='#433d35';ctx.fillText(copy[i],-99,2)
-   for(let j=0;j<4;j++){
-    rect(-99,18+j*14,12,6,2,['#e78d67','#77a693','#77a693','#bdcce2'][j])
-    rect(-80,18+j*14,[120,80,154,90][j],6,2,'#dcdad8')
+   rect(-117,-26,234,96,8,'#fffdf9','#0000000c')
+   ctx.textAlign='left';ctx.font='500 14px "Helvetica Neue",sans-serif';ctx.fillStyle='#433d35';ctx.fillText(copy[i],-99,-3)
+   for(let j=0;j<3;j++){
+    rect(-99,13+j*14,12,6,2,['#e78d67','#77a693','#bdcce2'][j])
+    rect(-80,13+j*14,[120,80,154][j],6,2,'#dcdad8')
    }
    ctx.restore()
   }
  }
  function surface(){
   const pi=Math.PI
-  ctx.beginPath();ctx.strokeStyle='#8176614a';ctx.setLineDash([2,4]);ctx.lineWidth=.7
+  ctx.beginPath();ctx.strokeStyle='#81766130';ctx.setLineDash([2,4]);ctx.lineWidth=.7
   ctx.moveTo(0,131);ctx.lineTo(404,131);ctx.moveTo(202,9);ctx.lineTo(202,252);ctx.stroke();ctx.setLineDash([])
-  ctx.translate(201,134)
-  ctx.rotate(-.38+x*.27)
+  ctx.translate(202,131)
+  ctx.rotate(-.28+x*.2)
   for(let i=0;i<95;i++){
    const t=i/94,k=2*t-1
    const a=t*Math.PI*1.1+.4+y*.54
@@ -140,10 +147,11 @@ for(const canvas of document.querySelectorAll('[data-drawing]')){
   id=0
   if(!w||!h)return
   x+=(tx-x)*.13;y+=(ty-y)*.13
-  const s=Math.min(w/415,h/218)
+  const cards=canvas.dataset.drawing==='0'
+  const s=cards?Math.min(w/446,h/300):Math.min(w/404,h/334)
   ctx.clearRect(0,0,w,h)
-  ctx.save();ctx.translate(w/2-s*202,h-s*218);ctx.scale(s,s)
-  if(canvas.dataset.drawing==='0')desktop();else surface()
+  ctx.save();ctx.translate(w/2-s*202,h/2-s*(cards?147:131));ctx.scale(s,s)
+  if(cards)desktop();else surface()
   ctx.restore()
   if(Math.abs(x-tx)+Math.abs(y-ty)>.002)start()
  }

@@ -120,7 +120,7 @@
  })
  small.onchange=()=>{fold();nav.classList.remove('open');$('#hamb').setAttribute('aria-expanded','false')}
  const pin=()=>header.classList.toggle('pin',window.scrollY>24)
- addEventListener('scroll',pin,{passive:true});pin()
+ if(!$('.passage')){addEventListener('scroll',pin,{passive:true});pin()}
  const zoom=$('.zoom'),box=$('#lightbox')
  if(zoom){
   zoom.onclick=()=>{box.querySelector('img').src=zoom.querySelector('img').src;box.showModal()}

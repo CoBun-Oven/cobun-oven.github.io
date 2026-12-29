@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440">
+ <defs>
+  <linearGradient id="linen" x2=".96" y2=".85">
+   <stop stop-color="#95b8b1"/><stop offset=".48" stop-color="#c4d6ca"/><stop offset="1" stop-color="#f5deb9"/>
+  </linearGradient>
+  <linearGradient id="sheet" x1=".8" x2=".1" y2="1">
+   <stop stop-color="#fffdf5"/><stop offset=".6" stop-color="#fff9eb"/><stop offset="1" stop-color="#f3e6ce"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#885324"/><stop offset=".14" stop-color="#f2c983"/><stop offset=".29" stop-color="#fffadd"/>
+   <stop offset=".46" stop-color="#e5b661"/><stop offset=".77" stop-color="#925723"/><stop offset="1" stop-color="#facf86"/>
+  </linearGradient>
+  <linearGradient id="ink" x2="0" y2="1">
+   <stop stop-color="#0e3736"/><stop offset=".18" stop-color="#37675f"/><stop offset=".25" stop-color="#75968a"/>
+   <stop offset=".34" stop-color="#365b55"/><stop offset=".6" stop-color="#123836"/><stop offset=".88" stop-color="#091f21"/><stop offset="1" stop-color="#375956"/>
+  </linearGradient>
+  <filter id="cast" x="-.5" y="-.5" width="2" height="2" filterUnits="objectBoundingBox">
+   <feDropShadow dx="3" dy="10" stdDeviation="9" flood-color="#152d2c" flood-opacity=".28"/>
+  </filter>
+  <filter id="soft" x="-25%" y="-30%" width="150%" height="170%"><feGaussianBlur stdDeviation="11"/></filter>
+  <filter id="grain"><feTurbulence baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
+  <path id="leaf" d="M0 0Q21-48 87-32Q48 7 0 0"/>
+  <pattern id="ruled" width="410" height="29" patternUnits="userSpaceOnUse">
+   <path d="M0 28.5h410" fill="none" stroke="#a9c0c0" opacity=".65"/>
+  </pattern>
+ </defs>
+ <path fill="url(#linen)" d="M0 0h720v440H0z"/>
+ <g filter="url(#cast)" transform="translate(119 81) rotate(-7 208 146)">
+  <rect x="4" y="3" width="420" height="290" fill="#b3a48d"/>
+  <rect width="420" height="290" fill="#efe4c8"/>
+ </g>
+ <g transform="translate(151 69) rotate(7 209 146)">
+  <rect width="418" height="300" rx="3" fill="url(#sheet)" filter="url(#cast)"/>
+  <path fill="url(#ruled)" d="M35 72h348v181H35z"/>
+  <path d="M35 66h348" stroke="#c8bfa8"/>
+  <g transform="translate(35 21) scale(1.5)" stroke="#215c50" fill="#ffdfb5" stroke-width="1.8" stroke-linecap="round">
+   <path d="M2 17C2 8 7 4 14 4S26 9 26 17Q26 21 22 21H6Q2 21 2 17Z"/>
+   <path d="M10 5Q9 9 12 11M16 5Q15 9 18 11"/>
+  </g>
+  <g fill="none" stroke="#214c4c" stroke-linecap="round" stroke-linejoin="round">
+   <path stroke-width="2" d="M311 42h72m-72 5h72"/>
+   <path stroke-width="3" d="M42 107h37m10 0h75m11 0h30m11 0h46m11 0h71M41 135h92m12 0h32m10 0h45M41 164h32m11 0h57m10 0h114m11 0h53M41 193h41m10 0h62m12 0h38"/>
+   <path stroke-width="2.3" stroke="#cc653d" d="M146 159q51-2 112 1l-101 1m-61 51c-26-12-70 23-41 29 16 4 40-9 41-24-5 13-6 22 1 21 8 0 25-24 19-23s-13 29 11 18q12-7 13-17-15 26 0 18l23-18q-19 21 3 15c18-6 45-14 60-10"/>
+  </g>
+ </g>
+ <g filter="url(#soft)" opacity=".18" fill="#244737">
+  <path d="M-45 366Q90 231 174 53Q116 227-40 391M510-8q91 58 256 72v-6Q590 39 510-17"/>
+  <use href="#leaf" transform="translate(84 220) rotate(-93) scale(2)"/>
+  <use href="#leaf" transform="translate(121 158) rotate(-14) scale(1.6)"/>
+  <use href="#leaf" transform="translate(28 294) rotate(9) scale(1.5)"/>
+  <use href="#leaf" transform="translate(659 51) rotate(163) scale(1.7)"/>
+  <use href="#leaf" transform="translate(679 57) rotate(122) scale(1.9)"/>
+  <use href="#leaf" transform="translate(549 14) rotate(157) scale(1.2)"/>
+ </g>
+ <g transform="translate(382 293) rotate(-37)">
+  <path d="M2 15 52 0h238q29 16 0 30H52Z" filter="url(#soft)" opacity=".4" transform="translate(-5 12)"/>
+  <path d="M0 15Q22 12 38 3l22 3v18l-22 3Q22 18 0 15Z" fill="url(#gold)" stroke="#815421"/>
+  <path d="M0 15h31m-9-3 16-5 10 8-10 8-16-5" fill="none" stroke="#714019" stroke-width=".9"/>
+  <circle cx="31" cy="15" r="2.5" fill="#704021"/>
+  <path d="M49 3Q74 6 107 0H255Q318 3 318 15T255 30H107Q74 24 49 27Z" fill="url(#ink)"/>
+  <path fill="url(#gold)" d="M49 2h6v26h-6zM97 1h3v28h-3zM107 0h8v30h-8zM249 0h5v30h-5zM301 5h4v20h-4z"/>
+  <path fill="url(#gold)" d="M183 11c-9-2-10 8 0 8l108-3v-4Z"/>
+ </g>
+ <path d="M0 0h720v440H0z" opacity=".095" filter="url(#grain)" style="mix-blend-mode:multiply"/>
+</svg>

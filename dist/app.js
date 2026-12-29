@@ -17,8 +17,20 @@
  lang.onclick=()=>{localize(!zh);try{localStorage.setItem('oven-language',zh?'zh':'en')}catch{}};
  try{localize((localStorage.getItem('oven-language') || navigator.language || 'en').startsWith('zh'))}catch{}
  function select(btn){for(let b of btn.parentElement.children)b.setAttribute('aria-pressed',String(b===btn))}
+ // Start on the conversation column. The full image remains pannable without scripting gestures.
+ for(const pan of all('.screenPan')){
+  const dialog=pan.closest('dialog')
+  const centre=()=>{
+   if(!dialog.open||pan.hidden)return
+   // Keep the first character in view when the column is wider than the phone.
+   pan.scrollLeft=Math.min(pan.scrollWidth*.18,Math.max(0,pan.scrollWidth*.417-pan.clientWidth/2))
+   pan.scrollTop=0
+  }
+  new ResizeObserver(centre).observe(pan)
+  dialog.addEventListener('toggle',centre)
+ }
  if(viewer){
- function modal(film){zoom.hidden=film;video.hidden=$('dialog p').hidden=!film;
+ function modal(film){zoom.parentElement.hidden=film;video.hidden=$('dialog p').hidden=!film;
  if(!film)zoom.src=screen.src;
  viewer.showModal();if(film){video.currentTime=0;video.play().catch(()=>{})}}
  viewer.onclose=()=>video.pause();$('#close').onclick=()=>viewer.close();
@@ -56,7 +68,7 @@ console.log(await client.models.list());`};
  const render=()=>{if(w&&h){ctx.clearRect(0,0,w,h);draw(ctx,w,h,clock)}};
  const tick=tm=>{id=0;if(!vis||document.hidden||reduce.matches)return;
  if(tm-last>39){clock+=Math.min(tm-last,75)/1000;last=tm;render()}id=requestAnimationFrame(tick)};
- const play=()=>{if(!id&&vis&&!document.hidden)id=requestAnimationFrame(tick)};
+ const play=()=>{if(!id&&vis&&!document.hidden&&!reduce.matches)id=requestAnimationFrame(tick)};
  new ResizeObserver(()=>{w=canvas.clientWidth;h=canvas.clientHeight;let d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);render()}).observe(canvas);
  new IntersectionObserver(([e])=>{vis=e.isIntersecting;play()}).observe(canvas);
  document.addEventListener('visibilitychange',play);reduce.addEventListener('change',play);
@@ -68,11 +80,99 @@ console.log(await client.models.list());`};
  g.bezierCurveTo(.37*w,h*(1.49-.88*v+.08*sin(t*.5)),.6*w,h*(-.51+.8*v+.14*cos(t*.44)),w+1,h*(.12+v*.48));
  g.lineWidth=.86;g.strokeStyle='rgba(255,255,255,'+(.36+v*.52)+')';g.stroke()}
  });
- scene($('#fire'),(g,w,h,t)=>{
- let hot=!!$('#hearth').classList.contains('flow');
- for(let i=0;i<42;i++){
- let v=i/42;g.beginPath();g.moveTo(-1,h*(.1+v*.85));
- g.bezierCurveTo(w*(.32+.19*sin(t*.35+(hot?1:0))),h*(1.57-v*.83),w*.48,h*(-.52+.33*cos(v*3.1+t*.4)),w+1,h*(v*.62+.22));
- g.lineWidth=hot?1.45:.78;g.strokeStyle='rgba(255,'+(127+Math.round(66*cos(v*7)))+',86,'+(.43+.32*cos(v*7+t))+')';g.stroke()}
- });
+ // A low strip of coast below the poem. The three skies share the same
+ // headlands and lighthouse so changing the subject keeps the horizon still.
+ const shore=$('#fire')
+ if(shore){
+  const hearth=$('#hearth')
+  const skies=[
+   ['#223047','#a78485','#ffcd9d','#47526b','#18293b','#ffeac2'],
+   ['#432739','#d57050','#ffde95','#93504b','#321e2b','#fff7be'],
+   ['#092e40','#247887','#a8e3cb','#206072','#0b2639','#aafcea']
+  ]
+  const noise=i=>{const x=sin(i*437.77)*892.23;return x-Math.floor(x)}
+  const paint=scene(shore,(g,w,h,t)=>{
+   const theme=Number(hearth.dataset.skyline)||0
+   const [sky,haze,light,far,ink,glow]=skies[theme]
+   const dusk=theme===1,tide=theme===2
+   const moving=hearth.classList.contains('flow')
+   const y=h*.53,x=w*(tide ? .36 : dusk ? .56 : .47),r=Math.min(h*.082,w*.037)
+   const band=g.createLinearGradient(0,0,0,h)
+   for(const [at,tint] of [[0,sky],[.36,haze],[.53,light],[.54,far],[.84,ink],[1,ink]])band.addColorStop(at,tint)
+   g.fillStyle=band;g.fillRect(0,0,w,h)
+   g.save()
+   const cy=y-r*(dusk?1.2:2.75)
+   const halo=g.createRadialGradient(x,cy,0,x,cy,9*r)
+   halo.addColorStop(0,glow+'a3');halo.addColorStop(1,light+'00')
+   g.fillStyle=halo;g.fillRect(0,0,w,y)
+   // Thin bands of distant, illuminated haze.
+   for(let i=1;i<=26;i++){
+    const u=noise(i+62),half=w*(.04+noise(i+26)*.19)
+    const cloud=g.createLinearGradient(w*u-half,0,w*u+half,0)
+    cloud.addColorStop(0,light+'00');cloud.addColorStop(.5,light+'26');cloud.addColorStop(1,light+'00')
+    g.fillStyle=cloud;g.fillRect(w*u-half,y*(.46+.43*noise(i+12)),half*2,.6+noise(i)*1.6)
+   }
+   if(!tide){
+    g.fillStyle=glow;g.beginPath()
+    if(dusk)g.arc(x,cy,r*1.35,0,2*pi)
+    else {
+     g.arc(x,cy,r,-1.48,3.04)
+     g.bezierCurveTo(x-r*.29,cy+r*.57,x+r*.58,cy-r*.34,x+r*Math.cos(-1.48),cy+r*Math.sin(-1.48))
+    }
+    g.fill()
+   }
+   for(let i=0;i<80;i++){
+    g.globalAlpha=(.45+.34*sin(i+t*.9))*(dusk ? .3 : 1)
+    g.fillStyle=glow;g.fillRect(noise(i)*w,noise(i+382)*y*.78,1,1)
+   }
+   g.restore()
+   // Broken reflections widen with distance from the horizon.
+   for(let i=0;i<420;i++){
+    const v=noise(i+3),a=noise(i+741)-.5
+    const cx=i<260?x+a*(.08+.42*v)*w:w*(a+.5)
+    const shimmer=.5+.5*sin(i*9+t*(moving?4:1.5)+cos(12*v+t))
+    g.fillStyle=i<260?glow:light
+    g.globalAlpha=(1-v)*shimmer*(i<260 ? .86 : .43)
+    const py=y+1+v*(h-y)
+    g.fillRect(cx+sin(t+i)*4,py,1+noise(i+137)*(4+v*22),.55+v)
+   }
+   g.globalAlpha=1
+   if(tide){
+    for(let i=0;i<7;i++){
+     g.beginPath()
+     for(let j=0;j<=100;j++){
+      const u=j*.01
+      g.lineTo(w*u,y+h*(.11+.023*i+sin(12*u+t*.7+i*.22)*.037+cos(u*4-i*.16)*.04))
+     }
+     g.lineWidth=.7;g.strokeStyle=glow+'66';g.stroke()
+    }
+   }
+   function headland(right,span,high,base,fill){
+    g.beginPath()
+    for(let i=0;i<=120;i++){
+     const v=i/120
+     const height=(1-v)*(.82+.18*sin(10*v+span)+.06*sin(31*v)+noise(i)*.065)
+     g.lineTo(right?w-span*v:span*v,base-high*height)
+    }
+    g.lineTo(right?w:0,base);g.closePath();g.fillStyle=fill;g.fill()
+   }
+   headland(false,w*.29,h*.22,y+1,far)
+   headland(true,w*.36,h*.31,y+1,far)
+   headland(false,w*.16,h*.27,y+h*.09,ink)
+   headland(true,w*.27,h*.22,y+h*.12,ink)
+   // A single beacon on the near promontory.
+   g.save();g.translate(w*.828,y-h*.11);g.scale(h/146,h/146)
+   g.fillStyle=ink;g.beginPath();g.moveTo(-4,32);g.lineTo(-2,2);g.lineTo(2,2);g.lineTo(4,32);g.fill()
+   g.fillRect(-3,-1,6,2);g.fillRect(-3,4,6,2)
+   g.beginPath();g.moveTo(-4,0);g.lineTo(0,-4);g.lineTo(4,0);g.fill()
+   g.save();g.rotate(.07+.22*sin(t*.45))
+   const beam=g.createLinearGradient(-98,0,0,0)
+   beam.addColorStop(0,'#ffdf9700');beam.addColorStop(1,moving?'#ffdf9777':'#ffdf9744')
+   g.fillStyle=beam;g.beginPath();g.moveTo(0,2);g.lineTo(-98,-8);g.lineTo(-98,12);g.fill()
+   g.restore();g.fillStyle='#fff2bc';g.shadowBlur=moving?15:7;g.shadowColor=glow;g.fillRect(-2,1,4,3)
+   g.restore()
+  })
+  // Static scenes still need to reflect a new selection.
+  new MutationObserver(paint).observe(hearth,{attributes:true,attributeFilter:['data-skyline']})
+ }
 })();

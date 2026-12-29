@@ -1,0 +1,103 @@
+/* The sea and the room share one camera. The navigation stays outside it. */
+.passage{position:relative;--height:max(100svh,340px);--run:112svh;--door:0;--art:0;--fade:1}
+.roomView{position:relative;height:var(--height);overflow:hidden;isolation:isolate;background:#60462f}
+.passage:not(.failed){height:calc(var(--height) + var(--run) + 16svh)}
+.passage:not(.failed) .roomView{position:sticky;top:0}
+#atelier{position:absolute;top:var(--run);height:1px;pointer-events:none;outline:none}
+.chamber,.objects,#motes,.roomView .hero,.roomView:after{position:absolute;inset:0}
+.chamber{transform-origin:0 0;opacity:var(--art);pointer-events:none}
+.chamber img{display:block;width:100%;height:100%}
+#woodFire{position:absolute;filter:drop-shadow(0 0 6px #ff7a19a6) drop-shadow(0 0 17px #ff54004d)}
+.roomView .hero{min-height:0;height:100%;background:none}
+.roomView .hero:after,.roomView .hero .herofoot,.roomView .hero .identity,#trails{opacity:var(--fade)}
+.roomView .hero .identity{transform:translateY(var(--lift-title,0))}
+.roomView .hero>canvas:not(#trails){transform-origin:0 0}
+.front .roomView .hero #ocean{transform:var(--camera,none)}
+.roomView .hero>canvas:not(#trails):not(#ocean){transform:var(--camera,none)}
+.roomView .hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:var(--art);background:url(/study/grain.svg);mix-blend-mode:multiply}
+.roomView:after{content:"";pointer-events:none;background:linear-gradient(transparent 82%,#140e0cb8);opacity:var(--door)}
+#motes{width:100%;height:100%;pointer-events:none}
+.objects{z-index:3;opacity:var(--door);pointer-events:none;color:white}
+.objects:not([inert]) :is(a,button){pointer-events:auto}
+/* The painting itself is the interface. Show focus only for keyboard navigation. */
+.objects .spot{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;cursor:default}
+.laptop:not(:focus-visible){clip-path:polygon(0 7%,65% 0,73% 61%,100% 78%,100% 86%,31% 100%,9% 79%)}
+.spot:focus-visible{outline:2px solid #fff9eb;outline-offset:0;border-radius:8px;box-shadow:0 0 0 3px #39251199}
+.leave:focus-visible{outline-offset:0;border-radius:10px}
+.roomBar{position:absolute;bottom:max(14px,3.2svh);left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:flex-end}
+.roomBar>*{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;text-shadow:0 1px 5px #120700}
+.roomBar a{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.roomBar a svg{transition:transform .2s}
+.roomBar a:hover svg{transform:translateY(3px)}
+.roomBar button{padding:0;transition:color .2s}
+.roomBar button:hover{color:#ffe0a5}
+.roomBar .roomPause{width:44px;padding:0}
+.roomPause i{width:10px;height:12px;border-inline:2px solid}
+.roomPause[aria-pressed=true] i{width:0;height:0;border:6px solid transparent;border-right:0;border-left:9px solid;margin-left:3px}
+.front .roomView .hero:has(#skies:not([hidden])){z-index:2}
+#download svg{width:16px;height:16px}
+#trailer{display:flex;align-items:center;gap:.6em;font-size:15px;margin:20px auto 0;line-height:2}
+#trailer:hover{text-decoration:underline;text-underline-offset:4px}
+.front .voyage .panel:not(:has(.ember)) .plate{display:block}
+#workshop{position:fixed;max-width:540px;width:min(92vw,68svh);min-width:min(92vw,340px);max-height:94svh;overflow:auto;background:radial-gradient(ellipse at center,#fff9e6,#f8efdd);color:#301e13;text-align:center;padding:32px 16px 26px;border-radius:15px}
+#workshop h2{font-size:clamp(24px,3vw,36px);margin-top:6px}
+#workshop p{font-size:15px;margin:12px 0 0;color:#715842}
+#workshop .leave{position:absolute;top:6px;right:6px;width:44px;height:44px;font-size:25px}
+#star{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#star:active{cursor:grabbing}
+.benchTools{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px}
+#parts{accent-color:#854720;cursor:pointer;width:46%}
+#workshop .more{margin:1.5rem auto 0;font-size:15px;border-bottom:1px solid}
+@media(max-width:760px){
+ .roomBar{left:10px;right:10px}
+ .roomBar>*{gap:5px;font-size:13px}
+ .roomBar{bottom:max(10px,env(safe-area-inset-bottom),2svh)}
+}
+@media(max-aspect-ratio:7/10){
+ .roomBar{bottom:max(env(safe-area-inset-bottom),1svh)}
+ .roomBar>*{min-height:clamp(36px,6.5svh,44px)}
+}
+@media(max-height:510px){
+ .roomBar{bottom:2px}
+ .roomBar>*{min-height:36px}
+ .roomBar .roomPause{width:36px}
+ .front .roomView .hero .herofoot{bottom:12px}
+ .front .roomView .hero .identity{top:72px;gap:10px}
+ .front .roomView .hero h1{width:min(55vw,80svh)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ .passage{--run:74svh}
+}
+/* Leave the centre of the room clear while the painting is in view. */
+.inStudy header.pin{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fffaf1;text-shadow:0 1px 5px #23130c99}
+.front header:before{content:"";position:absolute;inset:0 0 -30px;pointer-events:none;background:linear-gradient(#1c100dbe,transparent);opacity:0;transition:opacity .32s var(--out)}
+.inStudy header.pin:before{opacity:1}
+.front .mast .brand img{transition:filter .28s,width .4s var(--out),transform .5s var(--out)}
+.front #download{transition:color .32s,background-color .32s,transform .28s var(--out)}
+.inStudy header.pin .brand img{filter:brightness(0) invert(1)}
+.inStudy header.pin :is(.fly,nav.open){text-shadow:none;color:var(--ink)}
+.inStudy #download{background:#fff9ee;color:#2e241d;text-shadow:none}
+.inStudy #download:hover{background:white}
+
+/* The same paper colour continues from the bottom edge into the catalogue. */
+.roomView:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:linear-gradient(0deg,#f9efe1 0%,#f7d9ad66 13%,transparent 42%);
+ opacity:var(--leaving,0)
+}
+.roomBar{opacity:calc(1 - 2.8 * var(--leaving,0))}
+.front .voyage{background:linear-gradient(#f9efe1,#fbf6ed 12rem,transparent 29rem),var(--paper)}
+.front .tide{height:clamp(24px,5svh,58px)}
+/* Brief material reflections on the glass, pen and wood, never an overlay label. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .front:not(:has(#motion[aria-pressed=true])) .objects:not([inert]) :is(.laptop,.journal,.puzzle):hover:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(107deg,transparent 39%,#fffbdf5c 49%,transparent 60%) 110% 50%/260% 100% no-repeat;
+  animation:catchLight .84s ease-in-out both
+ }
+ .laptop:after{clip-path:polygon(3% 10%,60% 6%,69% 62%,12% 73%)}
+ .spot.journal:after{clip-path:polygon(55% 28%,84% 54%,84% 65%,55% 35%)}
+ .spot.puzzle:after{clip-path:polygon(3% 48%,54% 23%,55% 31%,12% 54%,57% 60%,58% 47%,91% 31%,93% 38%,44% 64%,38% 55%)}
+ @keyframes catchLight{0%{background-position:110% 50%;opacity:0}32%,64%{opacity:1}100%{background-position:-10% 50%;opacity:0}}
+}
