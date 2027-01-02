@@ -1,6 +1,6 @@
 # CoBun Oven
 
-[官网](https://cobun-oven.github.io/) · [部署记录](https://github.com/CoBun-Oven/cobun-oven.github.io/actions/workflows/pages.yml)
+[官网](https://cobun.tech/) · [部署记录](https://github.com/CoBun-Oven/cobun-oven.github.io/actions/workflows/pages.yml)
 
 推送到 main 后，GitHub Actions 自动构建、检查并发布 dist 目录。也可以在 Actions 手动运行 Publish CoBun Oven。
 
@@ -14,8 +14,8 @@
 
 中英文文案统一使用 `[英文, 中文]`。条目需要唯一短路径 slug、标题 title 和简介 description。通用详情支持段落数组 body、发布日期 date、外部网址 link 和链接文字 linkLabel。
 
-- 在 `content/products.mjs` 管理产品、介绍和下载地址。菜单、页脚和首页选取 featured 数字最小的两项。产品目录按录入顺序每页六项。普通产品自动生成详情页。专属演示放在 views 下，通过 view 指定，模板中的 `{{news}}` 会关联本产品的更新。
-- 在 `catalog.mjs` 管理研究方向 topics、论文 publications 和模型 models。论文的 topic 指向研究方向的 slug。研究室木构模型通往空间智能文章，首页展示前两个未标为 featured 的研究问题。
+- 在 `content/products.mjs` 管理产品、介绍和下载地址。菜单按目录顺序列出有 featured 标记的产品，首页展示 featured 数字最小的前三项。页脚按目录顺序选前三个带标记的产品，目录里还有其他产品时，栏目标题自动改为「全部产品」。页脚分组与链接在 `build.mjs` 的 `footerGroups` 中统一维护。产品目录按录入顺序每页六项。普通产品自动生成详情页。专属演示放在 views 下，通过 view 指定，模板中的 `{{news}}` 会关联本产品的更新。
+- 在 `catalog.mjs` 管理研究方向 topics、论文 publications 和模型 models。论文的 topic 指向研究方向的 slug。研究室木构模型通往空间智能文章，首页展示研究方向三联展厅（`views/research-hall.html`）。若没有已发布的模型，/models/ 保留互动几何展示，导航显示为三维探索。
 - 在 `content/updates.mjs` 的 posts 数组添加研究动态、实验室消息或产品更新。category 可选 research、lab、product。产品更新必须填写 product，研究文章可填 topic。关联值均为对应条目的 slug。可选 art 填写 dist/media 中的小写图片文件名，建议使用 720 × 440 的比例。draft 为 true 的条目不生成页面。请勿把未公开资料写入公开仓库。
 
 ```js
@@ -27,7 +27,7 @@
 }
 ```
 
-动态按发布时间倒序排列，同一天发布的正式版按 UTC 时间排序。首页展示最近两条，动态目录每页十二条。有多个类别时自动显示分类入口。发布后保留原 slug，方便外部引用。页面生成逻辑在 components 下，生成结果与 generated-pages.json 由构建脚本维护。
+动态按发布时间倒序排列，同一天发布的正式版按 UTC 时间排序。首页「最近出炉」优先展示带正整数 spotlight 的条目，按数字从小到大取前两条，同序时以时间倒序排列。没有精选时才展示最近两条。CoBun 的消息改写演示使用 demo 字段，取值为 revision，在详情内替代静态插图，动态目录每页十二条。有多个类别时自动显示分类入口。发布后保留原 slug，方便外部引用。页面生成逻辑在 components 下，生成结果与 generated-pages.json 由构建脚本维护。
 
 ## 正式版同步和订阅
 
@@ -39,11 +39,30 @@
 - `/updates/feed.json` 提供 schema 1 双语内容。客户端按 id 去重，按 published 排序，读取 title、summary 和 body 的 en 或 zh-CN。url 指向官网永久链接，source 指向外部来源。此接口仅供展示，不驱动安装或更新验证。
 - `node --test scripts/journal.test.mjs` 覆盖同步异常、草稿过滤、订阅输出和内容校验。浏览器检查也覆盖首页、动态、版本说明与产品之间的往返。
 
+## 产品页交互
+
+三个详情页单独加载 `dist/product-motion.js`，滚动只改变绘制进度，不接管页面滚轮，也不会自动切换用户正在编辑的项目。CoBun 的草稿由 `dist/lab.js` 在当前文档内管理，支持横向滑动、点选与键盘切换。Elma 的标志保存在 `dist/media/elma.svg`，构建无需读取其他项目
+
+### 滑动手感
+
+- `dist/vendor/sprung-0.1.2.js` 来自 [Sprung](https://github.com/heyadam/sprung) 的 npm 发布包 `sprungdesign@0.1.2`，只取 `dist/controller--RafRuKR.js` 内的 `src/solver.ts` 部分，保留原 MIT 许可并导出 `createSpring`。构建时无需联网
+- `dist/product-motion.js` 中的 `spring(frequency)` 使用临界阻尼，参数越大越快收住。拖拽直接跟手，松开后才交给弹簧。切换系统的减少动态效果选项时立即停在所选状态
+- `swipe` 只把确认的横滑交给现有按钮。页面保持原生纵向滚动，表单、代码和常规按钮照常使用。核对手机竖滑、一次拖动中反向、快速切换及键盘方向键，确保草稿和模拟请求状态不被预览改写
+
+## 交互示例
+
+- 产品目录与 Elma 详情共用 `views/conversation.html`。Elma 和 Hearth 的演示只通过 `?verse=12` 这样的两位编号传递选项，第一位是模拟模型（0 或 1），第二位是主题（0 到 2），无效值回到 00。明信片在浏览器内生成，不上传内容
+- Hearth 费用明细和回复旁的用量共用 `dist/lab.js` 里的示例费率与计数，不接入真实账单。更换主题或模型会重新显示预估
+
+- 首页研究展厅位于 `/#waves`，三个方向与 `/research/`、各研究文章共用三幅主视觉作品（`research-spatial.jpg`、`research-architecture.jpg`、`research-agents.jpg`）。
+- `/products/cobun/?demo=drafts#try` 直接展示两个项目的草稿。普通入口仍展示五步任务。演示文本只保存在当前文档内存中
+- `views/revision.html` 和 `dist/journal.js` 提供可改写按钮文字的本地模拟，只更新文字预览，不执行输入的代码
+
 ## 研究页绘景
 
-湖景使用 lakeside.jpg。窗景使用 window-rest.webp，研究目录和文章首帧共用同一张底图。书、钢笔和书签保持静止。左页的教室小画保留 1536 × 1024 的原图 `dist/media/afternoon-row.jpg`，由 `dist/edition.css` 中的 `.paperPlane` 等比缩小和淡化，点击不会放大。动画与手势逻辑在 dist/study/lanterns.js，目录定位在 dist/study/reader.js。
+研究方向按 `catalog.mjs` 的 `topics` 顺序阅读，`homeQuestion` 和 `menuOrder` 单独保留首页提问和菜单顺序。每个方向可附一则双语 `note`，目录由 `components/research.mjs` 生成，链接到对应文章的 `#note`，论文仍单独收录在 `publications`
 
-目录和文章共用 `views/sketch.html`。转场用原画的尺寸和取景位置计算缩放与裁切，教室小画始终随书页移动。目录与文章之间优先沿原浏览记录返回。直接打开文章时，返回链接指向对应的研究方向。系统开启减少动态效果时跳过镜头动画。
+湖景使用 `lakeside.jpg`，动画与手势逻辑在 `dist/study/lanterns.js`，目录定位在 `dist/study/reader.js`。湖畔研究室书页左页的手绘留念层为 `dist/media/study-memory.png`（源图保留于 `dist/media/afternoon-row.jpg`）。目录与文章之间优先沿原浏览记录返回，直接打开文章时返回链接指向对应的研究方向，系统开启减少动态效果时跳过镜头动画。
 
 ## 湖畔研究室
 

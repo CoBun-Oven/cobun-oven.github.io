@@ -14,8 +14,9 @@
   "updates/cobun-v1-0-0",
   "about",
   "products/cobun",
+  "products/elma",
   "products/hearth",
   "research/spatial-intelligence",
-  "research/agent-systems",
-  "research/model-architectures"
+  "research/model-architectures",
+  "research/agent-systems"
 ]

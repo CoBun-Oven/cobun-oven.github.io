@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {txt,esc,icon} from './html.mjs'
 import {categories} from '../content/journal.mjs'
 
@@ -16,15 +17,22 @@ function label(row,products){
  const product=products.find(p=>p.slug===row.product)
  return product?txt(product.title.map(s=>s+(row.version?' '+row.version:''))):txt(categories[row.category])
 }
+const firstSentence=s=>{
+ const m=s.match(/^[^。？！?!\n]+[。？！?!]?/)
+ return (m?m[0]:s).trim().replace(/[。.]+$/,'')
+}
 function line(row,products,home=false){
+ const summary=home?txt(row.description.map(firstSentence),'p'):txt(row.description,'p')
  return '<a class="postLine" href="'+path(row)+'">'+date(row)+'<div class="byline">'+label(row,products)+'</div>'+
-  '<div>'+txt(row.title,home?'h3':'h2')+(home?'':txt(row.description,'p'))+'</div>'+arrow+'</a>'
+  '<div>'+txt(row.title,home?'h3':'h2')+summary+'</div>'+arrow+'</a>'
 }
 export function digest(rows,products){
  if(!rows.length)return ''
- return '<section class="digest"><div class="newsHead">'+txt(['Latest updates','最新动态'],'h2')+
+ const picks=rows.filter(r=>r.spotlight).sort((a,b)=>a.spotlight-b.spotlight)
+ const visible=picks.length?picks:rows
+ return '<section class="digest"><div class="newsHead">'+txt(['Fresh from the oven','最近出炉'],'h2')+
   '<a href="/updates/">'+txt(['All updates','全部动态'])+arrow+'</a></div>'+
-  rows.slice(0,2).map(r=>line(r,products,true)).join('')+'</section>'
+  visible.slice(0,2).map(r=>line(r,products,true)).join('')+'</section>'
 }
 export function productNews(product,rows){
  const list=rows.filter(r=>r.product===product.slug)
@@ -67,7 +75,7 @@ export function buildJournal(page,rows,products,topics){
    related.map(ref=>'<a href="/'+(ref===product?'products':'research')+'/'+ref.slug+'/">'+txt(ref.title)+arrow+'</a>').join('')
   const body='<article class="newsArticle"><a href="/updates/" class="backNews">'+icon('M20 12H4m6 6-6-6 6-6')+txt(['All updates','全部动态'])+'</a>'+
    '<div class="postMeta">'+label(row,products)+date(row)+'</div>'+txt(row.title,'h1')+txt(row.description,'p')+
-   image(row)+row.body.map(t=>txt(t,'p')).join('')+
+   (row.demo==='revision'?readFileSync(new URL('../views/revision.html',import.meta.url),'utf8'):image(row))+row.body.map(t=>txt(t,'p')).join('')+
    (row.platforms?.length?'<small>'+txt(['Downloads for ','可下载版本　'])+esc(row.platforms.join(' / '))+'</small>':'')+
    (links?'<div class="newsLinks">'+links+'</div>':'')+'</article>'
   page('updates/'+row.slug,'journal',body,row.title,row.description[0])

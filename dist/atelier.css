@@ -1,12 +1,21 @@
 /* The sea and the room share one camera. The navigation stays outside it. */
-.passage{position:relative;--height:max(100svh,340px);--run:112svh;--door:0;--art:0;--fade:1}
-.roomView{position:relative;height:var(--height);overflow:hidden;isolation:isolate;background:#60462f}
-.passage:not(.failed){height:calc(var(--height) + var(--run) + 16svh)}
+.passage{position:relative;--height:max(100svh,340px);--run:92svh;--door:0;--art:0;--fade:1}
+.roomView{position:relative;height:var(--height);overflow:hidden;isolation:isolate;background:#d6e1ee}
+.starlit .roomView{background:#122035}
+.passage:not(.failed){height:calc(var(--height) + var(--run) + 12svh)}
 .passage:not(.failed) .roomView{position:sticky;top:0}
 #atelier{position:absolute;top:var(--run);height:1px;pointer-events:none;outline:none}
-.chamber,.objects,#motes,.roomView .hero,.roomView:after{position:absolute;inset:0}
-.chamber{transform-origin:0 0;opacity:var(--art);pointer-events:none}
-.chamber img{display:block;width:100%;height:100%}
+.roomLens,.roomVeil,.chamber,.objects,#motes,.roomView .hero,.roomView:after{position:absolute;inset:0}
+.roomLens{
+ transform-origin:var(--book-ox,55%) var(--book-oy,82%);
+ transform:scale(var(--book-zoom,1));
+ filter:blur(var(--book-blur,0px));
+ will-change:transform,filter
+}
+.roomView:not(.is-leaving) .roomLens{transform:none;filter:none;will-change:auto}
+.chamber{transform-origin:0 0;opacity:var(--art);pointer-events:none;background:#60462f}
+.chamber #interior{display:block;width:100%;height:100%}
+#bookMemory{position:absolute;display:block;mix-blend-mode:multiply;opacity:.88;pointer-events:none;user-select:none}
 #woodFire{position:absolute;filter:drop-shadow(0 0 6px #ff7a19a6) drop-shadow(0 0 17px #ff54004d)}
 .roomView .hero{min-height:0;height:100%;background:none}
 .roomView .hero:after,.roomView .hero .herofoot,.roomView .hero .identity,#trails{opacity:var(--fade)}
@@ -15,7 +24,7 @@
 .front .roomView .hero #ocean{transform:var(--camera,none)}
 .roomView .hero>canvas:not(#trails):not(#ocean){transform:var(--camera,none)}
 .roomView .hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:var(--art);background:url(/study/grain.svg);mix-blend-mode:multiply}
-.roomView:after{content:"";pointer-events:none;background:linear-gradient(transparent 82%,#140e0cb8);opacity:var(--door)}
+.roomView:after{content:"";pointer-events:none;background:linear-gradient(transparent 82%,#140e0cb8);opacity:calc(var(--door) * (1 - var(--book-edge,0)))}
 #motes{width:100%;height:100%;pointer-events:none}
 .objects{z-index:3;opacity:var(--door);pointer-events:none;color:white}
 .objects:not([inert]) :is(a,button){pointer-events:auto}
@@ -26,7 +35,7 @@
 .leave:focus-visible{outline-offset:0;border-radius:10px}
 .roomBar{position:absolute;bottom:max(14px,3.2svh);left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:flex-end}
 .roomBar>*{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;text-shadow:0 1px 5px #120700}
-.roomBar a{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.roomBar a{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--gallery);letter-spacing:.03em}
 .roomBar a svg{transition:transform .2s}
 .roomBar a:hover svg{transform:translateY(3px)}
 .roomBar button{padding:0;transition:color .2s}
@@ -36,8 +45,11 @@
 .roomPause[aria-pressed=true] i{width:0;height:0;border:6px solid transparent;border-right:0;border-left:9px solid;margin-left:3px}
 .front .roomView .hero:has(#skies:not([hidden])){z-index:2}
 #download svg{width:16px;height:16px}
-#trailer{display:flex;align-items:center;gap:.6em;font-size:15px;margin:20px auto 0;line-height:2}
-#trailer:hover{text-decoration:underline;text-underline-offset:4px}
+#trailer{display:inline-flex;align-items:center;gap:.48em;width:fit-content;font-size:13.5px;margin:0;padding:0 12px;min-height:36px;border-radius:999px;border:0;background:transparent;color:#4a5865;box-shadow:none;transition:background .22s var(--out),color .22s var(--out),transform .18s var(--out)}
+#trailer svg{transition:transform .24s var(--out)}
+#trailer:hover{text-decoration:none;background:rgba(24,36,46,.055);color:var(--ink)}
+#trailer:hover svg{transform:translateX(1px)}
+#trailer:active{transform:scale(.97)}
 .front .voyage .panel:not(:has(.ember)) .plate{display:block}
 #workshop{position:fixed;max-width:540px;width:min(92vw,68svh);min-width:min(92vw,340px);max-height:94svh;overflow:auto;background:radial-gradient(ellipse at center,#fff9e6,#f8efdd);color:#301e13;text-align:center;padding:32px 16px 26px;border-radius:15px}
 #workshop h2{font-size:clamp(24px,3vw,36px);margin-top:6px}
@@ -63,16 +75,17 @@
  .roomBar .roomPause{width:36px}
  .front .roomView .hero .herofoot{bottom:12px}
  .front .roomView .hero .identity{top:72px;gap:10px}
- .front .roomView .hero h1{width:min(55vw,80svh)}
+ .front .roomView .hero h1{width:auto;font-size:clamp(40px,min(10.5vw,15svh),96px)}
 }
 @media(prefers-reduced-motion:reduce){
  :root{scroll-behavior:auto}
  .passage{--run:74svh}
 }
 /* Leave the centre of the room clear while the painting is in view. */
-.inStudy header.pin{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fffaf1;text-shadow:0 1px 5px #23130c99}
-.front header:before{content:"";position:absolute;inset:0 0 -30px;pointer-events:none;background:linear-gradient(#1c100dbe,transparent);opacity:0;transition:opacity .32s var(--out)}
-.inStudy header.pin:before{opacity:1}
+.inStudy header.pin{color:#fffaf1;text-shadow:0 1px 8px #140b06cc}
+.inStudy header.pin::before{opacity:0}
+.front header::after{content:"";position:absolute;inset:0 0 -38px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#160d09c4 0%,#160d0966 56%,transparent 100%);opacity:0;transition:opacity .32s var(--out)}
+.inStudy header.pin::after{opacity:1}
 .front .mast .brand img{transition:filter .28s,width .4s var(--out),transform .5s var(--out)}
 .front #download{transition:color .32s,background-color .32s,transform .28s var(--out)}
 .inStudy header.pin .brand img{filter:brightness(0) invert(1)}
@@ -80,17 +93,25 @@
 .inStudy #download{background:#fff9ee;color:#2e241d;text-shadow:none}
 .inStudy #download:hover{background:white}
 
-/* The same paper colour continues from the bottom edge into the catalogue. */
+/* Open-book zoom dissolve: lean into the notebook on the desk as the room blooms into warm paper. */
 .roomView:before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
- background:linear-gradient(0deg,#f9efe1 0%,#f7d9ad66 13%,transparent 42%);
- opacity:var(--leaving,0)
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+ background:linear-gradient(180deg,transparent 46%,rgba(250,250,248,.58) 76%,#fafaf8 100%);
+ opacity:var(--book-edge,0)
 }
-.roomBar{opacity:calc(1 - 2.8 * var(--leaving,0))}
-.front .voyage{background:linear-gradient(#f9efe1,#fbf6ed 12rem,transparent 29rem),var(--paper)}
-.front .tide{height:clamp(24px,5svh,58px)}
+.roomVeil{
+ pointer-events:none;z-index:4;
+ background:radial-gradient(ellipse 92% 84% at var(--book-ox,55%) var(--book-oy,82%),#fafaf8 0%,rgba(250,250,248,.96) 52%,rgba(250,250,248,.9) 100%);
+ opacity:var(--book-veil,0)
+}
+.front .voyage{background:var(--paper);position:relative;z-index:1}
+.front .tide{display:none}
+@media(prefers-reduced-motion:reduce){
+ .roomLens{transform:none!important;filter:none!important}
+}
 /* Brief material reflections on the glass, pen and wood, never an overlay label. */
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference){
+ .front:not(:has(#motion[aria-pressed=true])) .objects:not([inert]) .laptop.glimpse:after,
  .front:not(:has(#motion[aria-pressed=true])) .objects:not([inert]) :is(.laptop,.journal,.puzzle):hover:after{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(107deg,transparent 39%,#fffbdf5c 49%,transparent 60%) 110% 50%/260% 100% no-repeat;
@@ -100,4 +121,156 @@
  .spot.journal:after{clip-path:polygon(55% 28%,84% 54%,84% 65%,55% 35%)}
  .spot.puzzle:after{clip-path:polygon(3% 48%,54% 23%,55% 31%,12% 54%,57% 60%,58% 47%,91% 31%,93% 38%,44% 64%,38% 55%)}
  @keyframes catchLight{0%{background-position:110% 50%;opacity:0}32%,64%{opacity:1}100%{background-position:-10% 50%;opacity:0}}
+}
+
+/* The verse links to the interactive sea. */
+.identity .askSea{pointer-events:auto;position:relative;display:block;padding-block:8px;margin-block:-8px}
+.askSea:after{content:'';display:block;position:absolute;top:calc(100% - 4px);left:50%;translate:-50%;width:2em;height:1px;background:currentColor;opacity:.48;transition:width .35s var(--out)}
+.askSea:is(:hover,:focus-visible):after{width:94%}
+.askSea:has(.poetry):after{display:none}
+#waves{scroll-margin-top:clamp(78px,12svh,122px);outline:none}
+.questions .sectionHead{
+ display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+ margin-bottom:clamp(28px,3.2vw,48px)
+}
+.questions .sectionHead h2{margin:0}
+.sectionLink{
+ display:inline-flex;align-items:center;gap:8px;padding:7px 16px;min-height:40px;
+ border-radius:999px;border:1px solid rgba(24,36,46,.12);background:#fffdf9;
+ color:var(--ink);font-family:var(--ui);font-size:14px;white-space:nowrap;
+ box-shadow:0 2px 8px rgba(24,36,46,.04);
+ transition:border-color .24s var(--out),background .24s var(--out),transform .22s var(--out),color .22s
+}
+.sectionLink svg{width:15px;height:15px;transition:transform .28s var(--out)}
+.sectionLink:hover{border-color:rgba(24,36,46,.28);background:#fff;transform:translateY(-1px)}
+.sectionLink:hover svg{transform:translateX(3px)}
+.sectionLink:active{transform:scale(.98)}
+
+/* Museum monograph Research Hall: 2 flagship visual pillars + 1 serene horizontal row. */
+.researchHall{display:grid;gap:0;margin-inline:-16px}
+.researchPillars{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ border-top:1px solid rgba(24,36,46,.12)
+}
+.researchCard{
+ position:relative;display:flex;flex-direction:column;color:var(--ink);
+ padding:clamp(24px,2.4vw,36px) clamp(24px,2.8vw,40px) clamp(24px,2.4vw,34px);
+ background:transparent
+}
+.researchCard:first-child{padding-left:16px;border-right:1px solid rgba(24,36,46,.1)}
+.researchCard:last-child{padding-right:16px}
+.researchMeta{display:flex;align-items:center;gap:10px}
+.researchIndex{font:400 11.5px/1 var(--mono);letter-spacing:.08em;color:#5c6c7b}
+.researchTag{
+ display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;
+ background:rgba(24,36,46,.045);font:400 12px/1 var(--ui);letter-spacing:.02em;color:#3d4e5e;
+ white-space:nowrap
+}
+.researchCard--spatial .researchTag{background:rgba(36,84,122,.075);color:#204c70}
+.researchCard--arch .researchTag{background:rgba(148,82,48,.08);color:#7c4327}
+.researchStrip .researchTag{background:rgba(28,92,80,.075);color:#1a574b}
+.researchArrow{
+ margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+ border:1px solid rgba(24,36,46,.1);background:transparent;
+ color:#495a6a;font-size:14px;line-height:1;flex-shrink:0;
+ transition:transform .3s var(--out),border-color .24s,color .24s,background .24s
+}
+.researchPlate{
+ position:relative;margin:clamp(18px,1.9vw,26px) 0 0;border-radius:12px;overflow:hidden;
+ aspect-ratio:16/9;background:#ede8df;
+ box-shadow:0 1px 2px rgba(24,36,46,.05),0 14px 28px -22px rgba(24,36,46,.24)
+}
+.researchPlate::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 0 0 1px rgba(24,36,46,.08),inset 0 1px 0 rgba(255,255,255,.32)
+}
+.researchPlate img{
+ display:block;width:100%;height:100%;object-fit:cover;
+ transition:transform .72s var(--out)
+}
+.researchCopy{margin:clamp(18px,2vw,26px) 0 clamp(18px,1.9vw,24px)}
+.researchCopy h3{
+ font:400 clamp(24px,2.2vw,34px)/1.22 var(--display);letter-spacing:-.016em;margin:0;color:var(--ink);
+ transition:color .24s var(--out)
+}
+.researchCopy h3:lang(zh-CN){font-size:clamp(21px,1.95vw,30px);line-height:1.38;letter-spacing:.025em}
+.researchCopy p{
+ margin:10px 0 0;font:400 clamp(14.5px,1.08vw,16px)/1.72 var(--body);color:#4f5d6a;max-width:46ch
+}
+.researchCopy p:lang(zh-CN){max-width:30em;line-height:1.8}
+.researchFoot{
+ margin-top:auto;padding-top:14px;border-top:1px solid rgba(24,36,46,.07);
+ display:flex;align-items:center;gap:10px
+}
+.researchNote{
+ font:400 13.5px/1.5 var(--poetic);color:#6a737c;letter-spacing:.025em;
+ transition:color .24s var(--out)
+}
+.researchStrip{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,30vw,430px);
+ grid-template-rows:auto 1fr;align-items:center;
+ gap:clamp(12px,1.2vw,16px) clamp(28px,3.6vw,52px);
+ padding:clamp(22px,2.2vw,32px) 16px;
+ border-top:1px solid rgba(24,36,46,.12);border-bottom:1px solid rgba(24,36,46,.12);
+ color:var(--ink);background:transparent;position:relative
+}
+.researchStripMeta{grid-column:1/-1}
+.researchStripContent{display:flex;flex-direction:column;min-width:0;align-self:stretch;justify-content:space-between;gap:18px}
+.researchPlate--strip{margin:0;border-radius:11px}
+.researchStripFoot{padding-top:13px;margin-top:auto;border-top:1px solid rgba(24,36,46,.07)}
+.researchCard::before,.researchStrip::before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ transition:opacity .28s var(--out)
+}
+.researchCard--spatial::before{background:rgba(32,76,112,.028)}
+.researchCard--arch::before{background:rgba(139,77,46,.028)}
+.researchStrip::before{background:rgba(25,86,76,.028)}
+.researchCard::after,.researchStrip::after{
+ content:"";position:absolute;top:-1px;left:0;right:0;height:1.5px;pointer-events:none;
+ transform:scaleX(0);transform-origin:left;transition:transform .38s var(--out)
+}
+.researchCard--spatial::after{background:#204c70}
+.researchCard--arch::after{background:#8b4d2e}
+.researchStrip::after{background:#19564c}
+.researchStrip .researchTag{width:fit-content}
+.researchStripBody h3{
+ font:400 clamp(22px,1.95vw,30px)/1.26 var(--display);letter-spacing:-.014em;margin:0;color:var(--ink);
+ transition:color .24s var(--out)
+}
+.researchStripBody h3:lang(zh-CN){font-size:clamp(20px,1.75vw,27px);line-height:1.4;letter-spacing:.025em}
+.researchStripBody p{
+ margin:10px 0 0;font:400 clamp(14.5px,1.08vw,16px)/1.72 var(--body);color:#505e6a;max-width:48ch
+}
+.researchStripBody p:lang(zh-CN){max-width:30em;line-height:1.8}
+
+@media(hover:hover){
+ .researchCard:hover::before,.researchStrip:hover::before{opacity:1}
+ .researchCard:hover::after,.researchStrip:hover::after{transform:scaleX(1)}
+ .researchCard:hover .researchPlate img,.researchStrip:hover .researchPlate img{transform:scale(1.032)}
+ .researchCard:hover .researchArrow,.researchStrip:hover .researchArrow{
+  transform:translate(2px,-2px);border-color:rgba(24,36,46,.28);color:var(--ink);background:#fff
+ }
+ .researchCard--spatial:hover .researchCopy h3{color:#1d486a}
+ .researchCard--arch:hover .researchCopy h3{color:#7c4327}
+ .researchStrip:hover .researchStripBody h3{color:#19564c}
+ .researchCard:hover .researchNote,.researchStrip:hover .researchNote{color:var(--ink)}
+}
+@media(max-width:860px){
+ .researchHall{margin-inline:0}
+ .researchPillars{grid-template-columns:1fr}
+ .researchCard,.researchCard:first-child,.researchCard:last-child{padding:24px 0;border-right:0}
+ .researchCard:last-child{border-top:1px solid rgba(24,36,46,.1)}
+ .researchStrip{display:flex;flex-direction:column;gap:0;padding:24px 0}
+ .researchStripMeta{width:100%}
+ .researchPlate--strip{width:100%;margin-top:18px;border-radius:12px;order:2}
+ .researchStripContent{width:100%;margin-top:18px;order:3}
+ .researchStripFoot{margin-top:18px;padding-top:14px;border-top:1px solid rgba(24,36,46,.07)}
+}
+@media(max-width:600px){
+ .questions .sectionHead,.prologue.sectionHead{align-items:center}
+ .questions .sectionHead{margin-bottom:22px}
+ .sectionLink{font-size:13px;padding:6px 13px;min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ .researchCard,.researchStrip,.researchCard::before,.researchStrip::before,.researchCard::after,.researchStrip::after,.researchPlate img,.researchArrow,.researchCopy h3,.researchStripBody h3,.researchNote{transition:none!important;transform:none!important}
 }

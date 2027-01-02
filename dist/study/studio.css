@@ -1,4 +1,7 @@
-:root{--ink:#15283e;--edge:5.4vw;--title:"Baskerville","Iowan Old Style","Times New Roman","Songti SC",serif;color:var(--ink);font:100%/1.5 "Helvetica Neue",Arial,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Zhuque Fangsong";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/zhuque-fangsong-sc.woff2) format("woff2");unicode-range:U+3000-303F,U+3400-9FFF,U+FF00-FFEF}
+@font-face{font-family:"IBM Plex Sans SC ExtraLight";font-style:normal;font-weight:200 400;font-display:swap;src:url(/fonts/ibm-plex-sans-sc-200.woff2) format("woff2");unicode-range:U+3000-303F,U+3400-9FFF,U+FF00-FFEF}
+:root{--ink:#15283e;--edge:5.4vw;--title:"Optima","Avenir Next","IBM Plex Sans","Zhuque Fangsong","Songti SC",serif;color:var(--ink);font:100%/1.5 "Avenir Next","IBM Plex Sans","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 body,p,h1{margin:0}
 a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
@@ -8,7 +11,7 @@ main{position:relative;overflow:hidden;isolation:isolate;height:100svh;min-heigh
 main:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 68% 15% at 63% 81%,#fff9ecb0,transparent),linear-gradient(175deg,transparent 74%,#c1cde528 83%,#b8cce773 100%)}
 header,.bottom{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;z-index:3}
 header{top:clamp(24px,4.7vh,70px);font-size:clamp(.95rem,1.17vw,1.18rem)}
-.brand{font:400 clamp(1.5rem,2.15vw,2.25rem)/1 var(--title);letter-spacing:-.05em;display:flex;gap:.48em;align-items:center;margin-right:auto}
+.brand{font:400 clamp(1.5rem,2.15vw,2.25rem)/1 var(--title);letter-spacing:-.018em;display:flex;gap:.48em;align-items:center;margin-right:auto}
 .brand img{width:1.68em;height:auto}
 nav{display:flex;align-items:center;gap:clamp(2rem,3.25vw,5rem)}
 nav a,.follow{position:relative}
@@ -17,10 +20,10 @@ nav a:hover:after,nav [aria-current]:after,.follow:after{transform:scaleX(1)}
 #language{margin-left:3.2vw;padding-left:3.2vw;line-height:1.25;border-left:1px solid #14283944}
 #hamb{display:none}
 .statement{position:absolute;left:calc(var(--edge) + 1.8vw);top:47.5%;transform:translateY(-50%);z-index:1;pointer-events:none;width:36vw}
-h1{font:400 min(12vw,23svh)/.93 var(--title);letter-spacing:-.043em;margin-left:-.038em}
-.statement p{font-size:clamp(1.12rem,1.68vw,2rem);max-width:29ch;line-height:1.36;letter-spacing:-.024em;text-wrap:balance;min-height:2lh;margin:clamp(1.5rem,3.5vh,3.3rem) 0 clamp(2rem,5vh,4.8rem)}
-h1:lang(zh-CN){font-size:min(10vw,20svh);letter-spacing:-.024em}
-.statement p:lang(zh-CN){letter-spacing:.02em;max-width:15em;line-height:1.55;white-space:pre-line}
+h1{font:400 min(12vw,23svh)/.96 var(--title);letter-spacing:-.022em;margin-left:-.02em}
+.statement p{font-family:"Avenir Next","IBM Plex Sans","IBM Plex Sans SC ExtraLight","PingFang SC",sans-serif;font-size:clamp(1.12rem,1.68vw,2rem);max-width:29ch;line-height:1.36;letter-spacing:-.018em;text-wrap:balance;min-height:2lh;margin:clamp(1.5rem,3.5vh,3.3rem) 0 clamp(2rem,5vh,4.8rem)}
+h1:lang(zh-CN){font-size:min(10vw,20svh);letter-spacing:.04em}
+.statement p:lang(zh-CN){letter-spacing:.03em;max-width:15em;line-height:1.58;white-space:pre-line;text-wrap:wrap}
 .follow{display:inline-flex;font-size:clamp(1rem,1.17vw,1.38rem);letter-spacing:-.014em;gap:1em;align-items:center;pointer-events:auto;padding-block:.5rem}
 .follow:after{bottom:0}.follow:hover:after{transform:scaleX(.24)}.follow svg{transition:transform .3s}.follow:hover svg{transform:translate(3px,-3px)}
 .stage{position:absolute;left:69%;top:47%;width:min(65vw,93svh);aspect-ratio:1;transform:translate(-50%,-50%)}

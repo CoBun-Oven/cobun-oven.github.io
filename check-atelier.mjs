@@ -50,10 +50,10 @@ for(const [width,height] of [[390,844],[820,1024],[1320,820]]){
   await page.keyboard.press('Escape')
   await act('.roomBar a')
   await page.waitForFunction(()=>Math.abs(document.querySelector('#lab').getBoundingClientRect().top)<2)
-  const link=phone?'#panel1 .mobileCopy a':'.chapter:nth-child(2) a'
+  const link=phone?'#panel2 .mobileCopy a':'.chapter:nth-child(3) a'
   if(phone)await page.locator(link).evaluate(el=>el.scrollIntoView({block:'center'}))
-  else await act('.chapter:nth-child(2) button')
-  await page.waitForFunction(()=>document.querySelector('.chapter:nth-child(2) button').ariaExpanded==='true')
+  else await act('.chapter:nth-child(3) button')
+  await page.waitForFunction(()=>document.querySelector('.chapter:nth-child(3) button').ariaExpanded==='true')
   await page.waitForFunction(()=>!document.getAnimations().some(a=>a instanceof CSSTransition&&a.playState==='running'))
   const y=await page.evaluate(()=>scrollY)
   await act(link)
@@ -210,3 +210,27 @@ test('Header changes with the camera, and manual scrolling cancels the product t
  await page.waitForTimeout(750)
  assert.equal(await page.evaluate(()=>scrollY),stopped)
 })
+
+for(const [width,height] of [[1211,736],[390,844]]){
+ test('Study transitions cleanly onto flat paper at '+width,async t=>{
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference',hasTouch:width<600})
+  t.after(()=>page.close())
+  await page.goto(base+'#atelier')
+  await page.waitForFunction(()=>!document.querySelector('.objects').inert)
+  assert.equal(await page.locator('.tide').count(),0)
+  await page.evaluate(()=>{
+   const lab=document.querySelector('#lab')
+   scrollTo({top:scrollY+lab.getBoundingClientRect().top,behavior:'instant'})
+  })
+  await page.waitForFunction(()=>!document.body.classList.contains('inStudy'))
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.evaluate(()=>{
+   scrollTo({top:document.querySelector('#atelier').offsetTop,behavior:'instant'})
+  })
+  await page.waitForFunction(()=>!document.querySelector('.objects').inert)
+  await page.locator('.roomPause').click()
+  assert.equal(await page.locator('.roomPause').getAttribute('aria-pressed'),'true')
+  await page.locator('.roomPause').click()
+  assert.equal(await page.locator('.roomPause').getAttribute('aria-pressed'),'false')
+ })
+}

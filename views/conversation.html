@@ -1,0 +1,26 @@
+<div id="elmaDemo" class="lake" data-device="phone">
+<svg aria-hidden="true" class="shore" viewBox="0 0 700 520" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#adcfc8"/><stop offset=".42" stop-color="#fff4d8"/><stop offset="1" stop-color="#b3d9cb"/></linearGradient>
+ <linearGradient id="pines" x2=".15" y2="1"><stop stop-color="#306c62"/><stop offset="1" stop-color="#153f3b"/></linearGradient>
+ <radialGradient id="dawn"><stop stop-color="#fffbd0"/><stop offset="1" stop-color="#fff3ba" stop-opacity="0"/></radialGradient>
+ <pattern id="ripples" width="157" height="27" patternUnits="userSpaceOnUse"><path d="M7 4h42m27 7h67M30 20h65m23 5h15" fill="none" stroke="#ffffec" opacity=".42"/></pattern>
+</defs>
+<path fill="url(#mist)" d="M0 0H700V520H0z"/>
+<g class="sunlight"><circle cx="135" cy="143" r="130" fill="url(#dawn)"/><circle cx="135" cy="143" r="32" fill="#fffde3"/></g>
+<path d="M0 161Q49 154 103 188T257 173L465 155Q499 107 542 135T634 134T700 95V300H0Z" fill="#c2d3bd"/>
+<path d="M0 183Q80 176 139 219T402 214C523 198 566 96 700 164V310H0Z" fill="#97bcaa"/>
+<path d="M0 205Q46 206 92 232T207 281H0ZM450 275C590 246 635 178 700 184V290H450Z" fill="#63998b"/>
+<path d="M0 281H700V520H0Z" fill="#92beb4"/><path fill="url(#ripples)" d="M0 281H700V520H0Z"/>
+<path d="M0 232Q53 257 82 311L161 325H0ZM700 239Q626 266 595 313L499 331H700Z" fill="#427f74"/>
+<path d="M0 300C80 323 45 353 198 404Q401 491 548 403C637 371 661 311 700 304V520H0Z" fill="url(#pines)"/>
+<g class="flight" fill="none" stroke="#386960" stroke-linecap="round"><path d="M521 64q9 1 13 8 2-8 13-12m9 23q5 0 8 4 2-6 8-7m-73 5q5 1 7 5 3-5 8-5"/></g>
+</svg>
+<div class="elmaSheet">
+<div class="elmaHead"><i aria-hidden="true"></i><img src="/media/elma.svg" width="24" height="24" alt="">Elma<small data-cn="模拟对话">Demo chat</small><button id="elmaReset" hidden data-cn="重来">Restart</button></div>
+<div id="elmaThread" aria-live="polite"><p id="elmaQuestion"></p><p id="elmaVerse"></p><div id="continuation" hidden><p data-cn="写成一张明信片呢？">And on a postcard?</p><p id="elmaReply"></p></div></div>
+<button id="elmaFollow"><span></span><span aria-hidden="true">↗</span></button>
+</div>
+<div class="devices"><button data-device-pick="phone" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/></svg><span data-cn="手机">Phone</span></button>
+<button data-device-pick="desktop" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-5 0h10"/></svg><span data-cn="电脑">Computer</span></button></div>
+</div>

@@ -17,9 +17,79 @@ function linesForHome(){return [
    poems,
    [['A crescent catches on a thread of tide','一弯月，挂在潮水的银线上'],['The sun goes down in a thousand copper coins','落日碎成一千枚铜币，沉入海底'],['The waves return to finish yesterday’s sentence','潮水回来，把昨天的话说完']]
  ];}
+ const prompts=[['Write a line about the moon','写一句关于月亮的诗'],['Capture the last light of day','写一句关于余晖的诗'],['Write about the returning tide','写一句关于潮汐的诗']];
+ // The URL carries only a pair of preset indices. No message or account data travels between pages.
+ const verseKey=new URLSearchParams(location.search).get('verse')
+ const preset=/^[01][0-2]$/.test(verseKey)?verseKey:'00'
+ const lake=$('#elmaDemo')
+ if(lake){
+  const endings=[
+   ['Wish you were here to step through with me','下回一起推开那扇门吧'],
+   ['I saved the last light for you','给你留了一点，夹在这张卡片里'],
+   ['I’ll be on the shore waiting for you','你来的那天，我去岸边等你']
+  ]
+  const otherEndings=[
+   ['I’ll send the tide your way tonight','今晚托潮水把它捎给你'],
+   ['I saved one for your next wish','捡了一枚，留给你许愿'],
+   ['I still have so much to tell you','我也还有好多话想对你说']
+  ]
+  const topic=+preset[1],variant=+preset[0]
+  const verse=linesForHome()[variant][topic]
+  const ending=(variant?otherEndings:endings)[topic]
+  const follow=$('#elmaFollow'),extra=$('#continuation')
+  const devices=all('[data-device-pick]')
+  let continued=false
+  const cardArt=$('#postcard'),restart=$('#elmaReset')
+  function translateVerse(){
+   $('#elmaQuestion').textContent=T(...prompts[topic])
+   $('#elmaVerse').textContent=T(...verse)
+   $('#elmaReply').textContent=T(...ending)
+   if(cardArt){
+    $('#cardVerse').textContent=T(...verse)
+    $('#cardEnding').textContent=T(...ending)
+    const card=new XMLSerializer().serializeToString(cardArt)
+    $('#savePostcard').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card)
+    $('#toHearth').href='/products/hearth/?verse='+preset+'#hearth'
+   }
+  }
+  function renderChat(){
+   const desktop=lake.dataset.device==='desktop'
+   extra.hidden=!continued
+   restart.hidden=!continued
+   follow.firstElementChild.textContent=continued?T('See postcard','看看明信片'):
+    desktop?T('Make a postcard','写成明信片'):T('Continue on computer','换到电脑接着聊')
+   select('[data-device-pick]',devices[desktop?1:0])
+  }
+  function switchDevice(device){
+   lake.dataset.device=device
+   renderChat()
+  }
+  devices.forEach(d=>d.onclick=()=>switchDevice(d.dataset.devicePick))
+  restart.onclick=()=>{
+   continued=false
+   switchDevice('phone')
+   follow.focus({preventScroll:true})
+  }
+  follow.onclick=()=>{
+   if(continued){
+    if(!cardArt)location.assign('/products/elma/?verse='+preset+'#letter')
+    else{
+     $('#savePostcard').focus({preventScroll:true})
+     $('#letter').scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'center'})
+    }
+   }
+   else if(lake.dataset.device==='phone')switchDevice('desktop')
+   else{continued=true;renderChat();animate(extra)}
+  }
+  function localizeChat(){translateVerse();renderChat()}
+  localizeChat()
+  document.addEventListener('locale',localizeChat)
+ }
  if(home){
  function noteTitle(){
    name.classList.toggle('poetry',line!==-1);
+   const question=name.closest('.askSea')
+   if(line===-1)question.href='#waves';else question.removeAttribute('href')
    name.textContent=line===-1?T(name.dataset.en,name.dataset.cn):T(...line);
    $('#restore').hidden=!applied&&line===-1;
  }
@@ -42,38 +112,74 @@ function linesForHome(){return [
  all('[data-view]').forEach(b=>b.onclick=()=>{
    select('[data-view]',b);
    for(const id of ['walk','workspace'])$('#'+id).hidden=id!==b.dataset.view;
-   animate($('#'+b.dataset.view))
+   if(!$('#try').classList.contains('gliding'))animate($('#'+b.dataset.view))
  });
- let step=0,passed=false,project='CoBun';
+ let step=0,passed=false,project='CoBun',quick=false,started=false;
  const input=$('#draft'),stored=new Map();
  function change(drafts,id,text,nextId){drafts.set(id,text);return drafts.get(nextId)??''}
+ // The scroll effect never switches the editor or writes to it.
+ const flow=$('.draftFlow'),threads=all('[data-thread]')
+ const lines=[...flow.querySelectorAll('.inkLine')]
+ function previewDraft(){
+   flow.querySelector('.ink').setAttribute('aria-live',document.activeElement===input?'off':'polite')
+   lines.forEach((line,i)=>{
+    const id=threads[i].dataset.thread
+    const text=started?(project===id?input.value:stored.get(id)):sample(id)
+    const active=id===flow.dataset.project
+    const preview=line.firstElementChild
+    line.setAttribute('aria-hidden',String(!active))
+    if(active)preview.id='lastDraft'
+    else preview.removeAttribute('id')
+    const content=text||T('A new thought…','有个新想法…')
+    if(preview.textContent!==content)preview.textContent=content
+   })
+ }
+ function sample(id){
+   return id==='CoBun'?T('Let the cursor breathe','让光标轻轻呼吸'):T('Draw a map of the stars','画一张星图')
+ }
+ function showThread(b){
+   flow.dataset.project=b.dataset.thread
+   select('[data-thread]',b)
+   previewDraft()
+ }
+ threads.forEach(b=>b.onclick=()=>showThread(b))
+ input.addEventListener('input',previewDraft)
+ document.addEventListener('locale',previewDraft)
+ previewDraft()
+ function draftLabel(){
+   input.setAttribute('aria-label',project+T(' draft',' 草稿'))
+   input.placeholder=T('A draft for ','写给 ')+project+T('…',' 的草稿…')
+ }
  function switchTo(b){
    input.value=change(stored,project,input.value,b.dataset.draft);
    project=b.dataset.draft;select('[data-draft]',b);
-   input.setAttribute('aria-label',project+T(' draft',' 草稿'));
+   showThread(threads.find(el=>el.dataset.thread===project))
+   draftLabel()
  }
  all('[data-draft]').forEach(b=>b.onclick=()=>switchTo(b));
  function fresh(){
-   stored.clear();input.value=T('A note for CoBun','给 CoBun 的草稿');project='CoBun';
-   stored.set('Atlas',T('A note for Atlas','给 Atlas 的草稿'));switchTo(all('[data-draft]')[0])
+   started=true;stored.clear();input.value=sample('CoBun');project='CoBun';
+   stored.set('Atlas',sample('Atlas'));switchTo(all('[data-draft]')[0])
  }
  const progress=$('#progress'),next=$('#next');
- function walk(){
+ function walk(quiet=false){
    const pages=[
-     [T('The editor clears its only draft on every switch. I can save a separate draft for each conversation.','所有对话共用一份草稿，切换时就被清空了。可以让每个对话单独保存草稿。'),T('Create task','创建任务')],
-     [T('Save the draft before switching projects. Restore it by conversation ID when you return.','切换前保存草稿，回来时按对话 ID 恢复。'),T('Run task','执行任务')],
-     [T('I’ve updated draft.ts. Review the changes and check that switching projects preserves both drafts.','已修改 draft.ts。检查改动，再试试切换项目能否保留两份草稿。'),T('Review changes','查看改动')],
+     [T('The editor clears its only draft on every switch. I can save a separate draft for each conversation.','所有对话共用一份草稿，切换时就被清空了。可以让每个对话单独保存草稿'),T('Create task','创建任务')],
+     [T('Save the draft before switching projects. Restore it by conversation ID when you return.','切换前保存草稿，回来时按对话 ID 恢复'),T('Run task','执行任务')],
+     [T('I’ve updated draft.ts. Review the changes and check that switching projects preserves both drafts.','已修改 draft.ts。检查改动，再试试切换项目能否保留两份草稿'),T('Review changes','查看改动')],
      ['<code>src/draft.ts</code><pre><del>− draft = ""</del><ins>+ drafts.set(id, text)</ins><ins>+ draft = drafts.get(nextId) ?? ""</ins></pre>',T('Run local test','运行本地测试')],
-     [passed?T('✓ Both drafts restored. Edit one and switch projects.','✓ 两份草稿都已恢复。改一改文字，再切换项目试试。'):T('Draft check failed','草稿恢复失败'),T('Try again','再试一次')]
+     [passed?T('✓ Both drafts restored. Edit one and switch projects.','✓ 两份草稿都已恢复。改一改文字，再切换项目试试'):T('Draft check failed','草稿恢复失败'),T('Try again','再试一次')]
    ];
+   if(quick)pages[4]=[T('Write a line, switch to Atlas, then come back. Your text stays in this demo.','写一句话，切到 Atlas 再回来看看。草稿只在此页保留'),T('See the fix','看看怎么改的')]
    $('#drafts').hidden=step!==4||!passed;
-   input.setAttribute('aria-label',project+T(' draft',' 草稿'));
+   draftLabel()
    progress.innerHTML=pages[step][0];next.textContent=pages[step][1];
    $('#again').hidden=step===0||step===4;
    $('#walk').dataset.step=step
-   $('#stepNumber').textContent=(step+1)+' / '+pages.length
+   $('#stepNumber').textContent=quick?T('Local demo','本地演示'):(step+1)+' / '+pages.length
+   $('#walk').classList.toggle('quick',quick)
    $('#walk').style.setProperty('--complete',(step+1)/pages.length)
-   animate(progress)
+   if(!quiet)animate(progress)
  }
  function testDrafts(){
    const drafts=new Map();
@@ -82,21 +188,68 @@ function linesForHome(){return [
    const second=change(drafts,'Atlas','World','CoBun');
    return first===''&&second==='Hello'&&change(drafts,'CoBun',second,'Atlas')==='World'
  }
- next.onclick=()=>{step=(step+1)%5;if(step===4){passed=testDrafts();fresh()}walk()};
+ function startDraft(){
+   passed=testDrafts()
+   quick=passed
+   if(!quick)return
+   step=4
+   if(!started){
+    started=true;input.value=''
+    stored.set('Atlas',sample('Atlas'))
+    switchTo(all('[data-draft]')[0])
+   }
+ }
+ const tryLink=$('.startDraft')
+ if(new URLSearchParams(location.search).get('demo')==='drafts')startDraft()
+ tryLink.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
+   e.preventDefault()
+   if(!quick){startDraft();walk()}
+   $('[data-view="walk"]').click()
+   $('#try').focus({preventScroll:true})
+   $('#try').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'})
+ }
+ $('#resumeDraft').onclick=()=>{
+   const id=flow.dataset.project
+   if(!started)fresh()
+   tryLink.click()
+   switchTo(all('[data-draft]').find(el=>el.dataset.draft===id))
+   input.focus({preventScroll:true})
+   input.setSelectionRange(input.value.length,input.value.length)
+ }
+ next.onclick=()=>{
+   if(quick){quick=false;step=0}
+   else step=(step+1)%5
+   if(step===4){
+    passed=testDrafts()
+    if(!started)fresh()
+   }
+   walk()
+ };
  $('#again').onclick=()=>{step=0;walk();next.focus({preventScroll:true})};
- walk();document.addEventListener('locale',walk);
+ walk(true);document.addEventListener('locale',()=>walk(true));
  }
  if(send){
- function sdk(on){$('.promptbox').hidden=on;$('.sdk').hidden=!on;animate(on?$('.sdk'):$('.promptbox'));(on?$('.exit-code'):$('#model')).focus({preventScroll:true})}
+ function sdk(on){$('.promptbox').hidden=on;$('.sdk').hidden=!on;animate(on?$('.sdk'):$('.promptbox'));(on?$('.exit-code'):($('[data-model][aria-pressed="true"]')||$('#model'))).focus({preventScroll:true})}
  if($('#connect'))$('#connect').onclick=()=>{sdk(true);const area=$('.ember'),rect=area.getBoundingClientRect();if(rect.bottom>innerHeight||rect.top<68)area.scrollIntoView({block:'start'})};
  $('.exit-code').onclick=()=>sdk(false);
- const model=$('#model'),put=$('#put'),usage=$('#usage');
+ const model=$('#model'),modelButtons=all('[data-model]'),put=$('#put'),usage=$('#usage'),note=$('.ember .note');
+ function syncModelButtons(){
+  modelButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model.value)))
+ }
  // Sample token counts and USD per million tokens. No provider request or billing.
  const demoRates=[{input:1,output:4,counts:[18,17,16]},{input:3,output:12,counts:[22,24,21]}]
+ const ledger=$('.ledger')
+ if(ledger){
+  model.value=preset[0]
+  poem=+preset[1]
+  select('[data-poem]',all('[data-poem]')[poem])
+ }
+ syncModelButtons()
  const lines=linesForHome();
  const answer=()=>lines[+model.value][poem];
  function status(){
-  const prompts=[['Write a line about the moon','写一句关于月亮的诗'],['Capture the last light of day','写一句关于余晖的诗'],['Write about the returning tide','写一句关于潮汐的诗']];
+  syncModelButtons()
   const running=phase==='running',done=phase==='done';
   send.textContent=running?T('Receiving…','接收中…'):done?T('Send again','再次发送'):T('Send request','发送请求');
   send.disabled=running;put.hidden=!done;
@@ -104,15 +257,33 @@ function linesForHome(){return [
   const rate=demoRates[+model.value]
   const total=rate.counts[poem],input=[8,7,7][poem],output=total-input
   const fee=((input*rate.input+output*rate.output)/1e6).toFixed(6)
-  usage.textContent=done?total+' tokens':running?T('Streaming','接收中'):'0 tokens'
+  if(ledger){
+   $('#billVerse').hidden=!done
+   $('#billVerse').textContent=done?T(...answer()):''
+   $('#rateName').textContent=model.selectedOptions[0].textContent+' · '+all('[data-poem]')[poem].textContent
+   $('#rateState').textContent=done?T('Demo receipt','模拟账单'):T('Estimate','费用预估')
+   for(const [key,count] of [['input',input],['output',output]]){
+    $('#'+key+'Rate').textContent=count+' × $'+rate[key]+' / 1M'
+    $('#'+key+'Cost').textContent='$'+(count*rate[key]/1e6).toFixed(6)
+   }
+   ledger.style.setProperty('--share',100*input/total+'%')
+   $('#rateTotal').textContent='$'+fee
+   $('#rateTokens').textContent=total+' tokens'
+   $('#toElma').href='/products/elma/?verse='+model.value+poem+'#elmaDemo'
+  }
+  usage.textContent=done?total+' tokens':running?T('Streaming…','接收中…'):'0 tokens'
+  const modelName=model.selectedOptions[0].textContent
   $('#receipt').textContent=done?
    T(input+' in · '+output+' out · $'+fee,'输入 '+input+' · 输出 '+output+' · $'+fee):
-   T('Send to see usage and cost','发送后查看用量和费用')
+   running?T(modelName+' · streaming sample','正在接收示例回执…'):
+   T(modelName+' · sample metering','示例计费 · 点击发送查看明细')
+  if(note)note.classList.toggle('is-done',done)
   $('#hearth').classList.toggle('flow',running)
   $('#hearth').dataset.skyline=poem
  }
  function stop(){requestId++;phase='ready';status()}
  all('[data-poem]').forEach(b=>b.onclick=()=>{poem=+b.dataset.poem;select('[data-poem]',b);stop();animate(response)});
+ modelButtons.forEach(b=>b.onclick=()=>{if(model.value===b.dataset.model)return;model.value=b.dataset.model;stop();animate(response)});
  model.onchange=stop;
  put.onclick=()=>{let sky=0;try{sky=Number(sessionStorage.getItem('oven-sky'))||0}catch{}location.assign('/?line='+model.value+poem+'&sky='+sky)};
  send.onclick=()=>{

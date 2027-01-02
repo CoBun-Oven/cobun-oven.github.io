@@ -18,37 +18,35 @@ async function preview(t,width,reduce=false){
  return page
 }
 
-async function checkSketch(page,selector){
- const img=page.locator(selector+' .paperPlane img')
- const sketch=await img.evaluate(async el=>{
+async function checkPlate(page,selector,expected){
+ const img=page.locator(selector+' img').first()
+ const plate=await img.evaluate(async el=>{
   await el.decode()
-  const css=getComputedStyle(el)
-  return [el.src,el.naturalWidth,el.naturalHeight,css.opacity,css.filter,css.pointerEvents]
+  return [new URL(el.src).pathname,el.naturalWidth,el.naturalHeight]
  })
- assert.deepEqual(sketch.slice(1),[1536,1024,'0.753','none','none'])
- assert.equal(await page.locator('#folio,#pressing').count(),0)
- return sketch[0]
+ assert.deepEqual(plate,[expected,1344,756])
+ return plate[0]
 }
 
 for(const width of [390,1211]){
- test('Notebook stays with the illustration and returns to the same crop at '+width,async t=>{
+ test('Notebook artwork transitions cleanly from research index and returns to the same crop at '+width,async t=>{
   const page=await preview(t,width)
   const act=selector=>page.locator(selector)[width<500?'tap':'click']()
   await page.goto(new URL('research/#areas',base).href)
   const card='#study-agent-systems'
   await page.locator(card).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
   await page.waitForSelector(card+'.active')
-  const src=await checkSketch(page,card)
+  const src=await checkPlate(page,card,'/media/research-agents.jpg')
   const before=await page.evaluate(()=>scrollY)
   const supports=await page.evaluate(()=>'onpagereveal' in window&&'CSSViewTransitionRule' in window)
   await act(card)
   await page.waitForURL('**/agent-systems/')
   if(supports){
-   await page.waitForSelector('.movingArt .paperPlane')
-   assert.equal(await page.locator('.movingArt img').last().getAttribute('src'),new URL(src).pathname+new URL(src).search)
+   await page.waitForSelector('.movingArt img')
+   assert.equal(new URL(await page.locator('.movingArt img').first().getAttribute('src'),base).pathname,src)
   }
   await page.waitForSelector('.movingArt',{state:'detached'})
-  assert.equal(await checkSketch(page,'.windowPainting'),src)
+  assert.equal(await checkPlate(page,'.windowPainting',src),src)
   await act('.returnIndex')
   await page.waitForURL('**/research/#areas')
   await page.waitForFunction(y=>Math.abs(scrollY-y)<2,before)
@@ -107,3 +105,39 @@ test('A direct mobile visit returns to the matching illustration without a tap o
  assert.ok(Math.abs(offset)<12)
  assert.equal(await page.locator('.studyCard:focus-visible').count(),0)
 })
+
+for(const width of [320,390,1211]){
+ test('Spatial intelligence artwork, 3D geometry study and clean copy at '+width,async t=>{
+  const page=await preview(t,width)
+  await page.goto(new URL('research/spatial-intelligence/',base).href)
+  await checkPlate(page,'.windowPainting','/media/research-spatial.jpg')
+  assert.equal(await page.locator('.crossing,.clearance').count(),0)
+  const details=page.locator('.geometry')
+  await details.locator('summary').click()
+  assert.equal(await details.getAttribute('open'),'')
+  assert.ok(await page.locator('#prism').isVisible())
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ })
+ test('Reading order, artwork and house punctuation under reduced motion at '+width,async t=>{
+  const page=await preview(t,width,true)
+  await page.goto(new URL('research/#notes',base).href)
+  const links=await page.locator('.noteIndex a').evaluateAll(nodes=>nodes.map(el=>el.href))
+  assert.deepEqual(links.map(link=>new URL(link).pathname.split('/')[2]),['spatial-intelligence','model-architectures','agent-systems'])
+  const plates=['/media/research-spatial.jpg','/media/research-architecture.jpg','/media/research-agents.jpg']
+  for(const [i,url] of links.entries()){
+   await page.goto(url)
+   await page.waitForFunction(()=>document.querySelector('#note').getBoundingClientRect().top<innerHeight*.5)
+   await checkPlate(page,'.windowPainting',plates[i])
+   assert.equal(await page.locator('.next').getAttribute('href'),new URL(links[(i+1)%3]).pathname)
+   for(let j=0;j<2;j++){
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    if(await page.locator('html').getAttribute('lang')==='zh-CN'){
+     const text=await page.locator('.essay').innerText()
+     assert.doesNotMatch(text,/。/)
+     assert.doesNotMatch(text,/[桥船]/)
+    }
+    await page.locator('#language').click()
+   }
+  }
+ })
+}

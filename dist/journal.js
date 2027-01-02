@@ -47,3 +47,40 @@
   history.back()
  })
 })()
+
+// This is a local, bounded edit. Do not send input to the feed, URL or storage.
+;(()=>{
+ const demo=document.querySelector('.revise')
+ if(!demo)return
+ const word=demo.querySelector('input'),submit=demo.querySelector('button[type=submit]')
+ const preview=demo.querySelector('.buttonSample'),code=demo.querySelector('code')
+ const initial=()=>document.documentElement.lang==='en'?'Send':'发送'
+ const preset=()=>document.documentElement.lang==='en'?'Set sail':'出发'
+ let changed=false,edited=false
+ function validate(){submit.disabled=!word.value.trim()||word.value.trim()===preview.textContent}
+ function show(value){
+  preview.textContent=value
+  code.textContent='<button>'+value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</button>'
+  validate()
+ }
+ function translate(){
+  if(!edited)word.value=preset()
+  if(!changed)show(initial())
+  else if(!edited)show(preset())
+  validate()
+ }
+ word.oninput=()=>{edited=true;validate()}
+ demo.querySelector('form').onsubmit=event=>{
+  event.preventDefault()
+  if(submit.disabled)return
+  show(word.value.trim());changed=true
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
+   preview.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'})
+ }
+ demo.querySelector('.revisionFoot button').onclick=()=>{
+  edited=changed=false;translate();word.focus({preventScroll:true});word.select()
+ }
+ document.addEventListener('locale',translate)
+ translate()
+ demo.hidden=false
+})()

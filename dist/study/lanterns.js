@@ -882,8 +882,8 @@ function labels(){
    return
  }
  look.querySelector('span').textContent=over?(en?'Return':'归去'):(en?'Look back':'回首')
- reset.setAttribute('aria-label',en?'Reset view':'重置视角')
- menu.querySelector('.represent').setAttribute('aria-label',en?'Representation':'表示方式')
+ reset?.setAttribute('aria-label',en?'Reset view':'重置视角')
+ menu?.querySelector('.represent')?.setAttribute('aria-label',en?'Representation':'表示方式')
  canvas.setAttribute('aria-valuetext',over?(en?'A figure under a lantern':'树下，一盏灯，一个人'):(en?'Lights on the bridge':'桥上的灯火'))
 }
 function turn(to,ms,velocity=0){
@@ -904,7 +904,7 @@ function choose(i){
  mode=i;modes.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
  update()
 }
-function toggle(open){tools.setAttribute('aria-expanded',String(open));menu.hidden=!open}
+function toggle(open){if(!tools||!menu)return;tools.setAttribute('aria-expanded',String(open));menu.hidden=!open}
 function scroll(){
  if(room)return
  reading=clamp(scrollY/wrap.offsetHeight)
@@ -919,11 +919,13 @@ function scroll(){
 pause.onclick=()=>{play=!play;labels();update()}
 if(!room){
  look.onclick=()=>{moved=true;turn(motion?Number(motion.to<p):over?0:1)}
- tools.onclick=()=>toggle(menu.hidden)
- modes.forEach((b,i)=>b.onclick=()=>{choose(i);toggle(false);tools.focus({preventScroll:true})})
- reset.onclick=()=>{moved=passed=false;choose(0);turn(0,1380);toggle(false);tools.focus({preventScroll:true})}
- document.addEventListener('click',e=>{if(!e.target.closest('#tools,#sceneMenu'))toggle(false)})
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);tools.focus({preventScroll:true})}})
+ if(tools&&menu){
+  tools.onclick=()=>toggle(menu.hidden)
+  modes.forEach((b,i)=>b.onclick=()=>{choose(i);toggle(false);tools.focus({preventScroll:true})})
+  if(reset)reset.onclick=()=>{moved=passed=false;choose(0);turn(0,1380);toggle(false);tools.focus({preventScroll:true})}
+  document.addEventListener('click',e=>{if(!e.target.closest('#tools,#sceneMenu'))toggle(false)})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);tools.focus({preventScroll:true})}})
+ }
  canvas.onkeydown=e=>{
   if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Home','End','Enter',' '].includes(e.key))return
   e.preventDefault();moved=true

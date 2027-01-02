@@ -8,15 +8,15 @@
  const assets=new URL('media/',document.currentScript.src)
  const scenes=['','-aurora','-meteors','-tide']
  const tall=matchMedia('(max-aspect-ratio: 7/10)'),square=matchMedia('(max-aspect-ratio: 13/10)')
- const flames=$('#woodFire'),fire=createWoodFire(flames)
- let scene=0,requested='',layout,requestId=0,departure=-1,exitAt=0
+ const flames=$('#woodFire'),fire=createWoodFire(flames),memory=$('#bookMemory')
+ let introduced=false,scene=0,requested='',layout,requestId=0,departure=-1,exitAt=0
  const layouts={
   1672:{width:1672,height:941,suffix:'',window:[237,42,131,453],fire:[1504,577,147,155,.98,.818,.98,.58],frame:[577,150,564,305],casement:[240,376,265,320],laptop:[501,692,330,210],
-   journal:[918,776,462,119],puzzle:[1233,688,157,144],fireplace:[1568,678,198,202],shelf:[1477,329,340,338]},
+   journal:[918,776,462,119],bookPage:[696,717,228,105],puzzle:[1233,688,157,144],fireplace:[1568,678,198,202],shelf:[1477,329,340,338]},
   1254:{width:1254,height:1254,suffix:'-square',window:[156,261,87,450],fire:[1110,726,113,164,.98,.84,.98,.57],frame:[394,348,464,262],casement:[178,501,199,421],laptop:[354,904,276,198],
-   journal:[673,995,358,118],puzzle:[929,900,150,144],fireplace:[1150,842,160,193],shelf:[1111,481,259,320]},
+   journal:[673,995,358,118],bookPage:[490,933,190,100],puzzle:[929,900,150,144],fireplace:[1150,842,160,193],shelf:[1111,481,259,320]},
   941:{width:941,height:1672,suffix:'-tall',window:[64,433,70,466],fire:[826,982,111,152,.98,.82,.98,.57],frame:[266,509,434,241],casement:[98,736,145,446],laptop:[268,1301,278,210],
-   journal:[481,1472,440,130],puzzle:[747,1326,151,148],fireplace:[869,1093,122,189],shelf:[879,605,124,575]}
+   journal:[481,1472,440,130],bookPage:[287,1384,201,133],puzzle:[747,1326,151,148],fireplace:[869,1093,122,189],shelf:[879,605,124,575]}
  }
  const clamp=v=>Math.min(1,Math.max(0,v))
  const smooth=v=>clamp(v)**2*(3-2*clamp(v))
@@ -90,6 +90,7 @@
   pause.setAttribute('aria-pressed',String(stopped))
   const en=document.documentElement.lang==='en'
   pause.setAttribute('aria-label',stopped?(en?'Resume motion':'继续动画'):(en?'Pause motion':'暂停动画'))
+  if(departure>0){departure=-1;paint()}
   ignite()
  }
  pause.onclick=()=>motion.click()
@@ -106,12 +107,32 @@
   const exit=clamp((scrollY-exitAt)/height)
   const pinned=next>(reduced.matches ? .45 : .14)
   header.classList.toggle('pin',pinned)
-  document.body.classList.toggle('inStudy',pinned&&exit<.87)
+  document.body.classList.toggle('inStudy',pinned&&exit<.38)
   if(exit!==departure){
    departure=exit
-   const leaving=reduced.matches?0:smooth(exit/.86)
-   view.style.setProperty('--leaving',leaving)
-   browse.parentElement.inert=leaving>=.36
+   const active=exit>0.002
+   view.classList.toggle('is-leaving',active)
+   const calm=reduced.matches||!playing
+   const zoomP=calm?0:smooth(exit/.82)
+   const edgeP=smooth(exit/.08)
+   const veilP=smooth((exit-.06)/.62)
+   if(active){
+    view.style.setProperty('--book-edge',edgeP.toFixed(3))
+    view.style.setProperty('--book-veil',veilP.toFixed(3))
+    if(!calm){
+     view.style.setProperty('--book-zoom',(1+.16*zoomP).toFixed(4))
+     view.style.setProperty('--book-blur',(5.5*zoomP).toFixed(2)+'px')
+    }else{
+     view.style.removeProperty('--book-zoom')
+     view.style.removeProperty('--book-blur')
+    }
+   }else{
+    for(const k of ['--book-edge','--book-veil','--book-zoom','--book-blur'])view.style.removeProperty(k)
+   }
+   const fadeBar=reduced.matches?smooth(exit/.2):smooth(exit/.12)
+   browse.parentElement.style.opacity=1-fadeBar
+   browse.parentElement.inert=fadeBar===1
+   objects.inert=next<.88||exit>.16
   }
   if(next===progress)return
   progress=next
@@ -139,7 +160,13 @@
   sea.framed=!plain&&t===1
   sea.dispatchEvent(new Event('reframe'))
   hero.inert=next>.21
-  objects.inert=next<.88
+  objects.inert=next<.88||exit>.16
+  if(!introduced&&next>=.99&&exit<.1&&playing&&!still){
+   introduced=true
+   const laptop=$('.laptop')
+   laptop.classList.add('glimpse')
+   laptop.addEventListener('animationend',()=>laptop.classList.remove('glimpse'),{once:true})
+  }
   if(hero.inert&&!$('#skies').hidden){
    $('#sky').setAttribute('aria-expanded','false')
    $('#skies').hidden=true
@@ -178,7 +205,7 @@
    window.scrollTo({top:start+(end-start)*t,behavior:'instant'})
    // Apply the crop in this frame, before the browser's next scroll event.
    cancelAnimationFrame(frame)
-   paint()
+   paint(now)
    if(u<1)id=requestAnimationFrame(step)
    else{
     cancel()
@@ -211,10 +238,18 @@
   const ih=layout.height,sy=height/ih,sx=width/iw
   ;[x,y,w,h]=layout.frame.map((v,i)=>v*(i%2?sy:sx))
   zoom=Math.max(width/w,height/h)
+  const [jx,jy]=layout.journal
+  view.style.setProperty('--book-ox',(jx/iw*100).toFixed(1)+'%')
+  view.style.setProperty('--book-oy',(jy/ih*100).toFixed(1)+'%')
   const targets={...layout,painting:[(x+w*.5)/sx,(y+h*.5)/sy,w/sx,h/sy]}
   for(const spot of objects.querySelectorAll('.spot')){
    const [u,v,a,b]=targets[spot.classList[1]]
    Object.assign(spot.style,{left:u/iw*100+'%',top:v/ih*100+'%',width:a/iw*100+'%',height:b/ih*100+'%'})
+  }
+  if(memory){
+   const [bx,by,bw,bh]=layout.bookPage
+   Object.assign(memory.style,{left:bx/iw*100+'%',top:by/ih*100+'%',width:bw/iw*100+'%',height:bh/ih*100+'%'})
+   memory.hidden=scene===2
   }
   const [fx,fy,fw,fh,...logs]=layout.fire
   Object.assign(flames.style,{left:fx/iw*100+'%',top:fy/ih*100+'%',width:fw/iw*100+'%',height:fh/ih*100+'%'})
@@ -224,10 +259,13 @@
   progress=-1;sync();paint()
  }
  function failed(){
+  if(memory)memory.hidden=true
   document.body.classList.remove('inStudy')
   progress=0;ctx.clearRect(0,0,dust.width,dust.height)
   run=0;passage.classList.add('failed')
-  view.style.removeProperty('--leaving');paint()
+  view.classList.remove('is-leaving')
+  for(const k of ['--book-edge','--book-veil','--book-zoom','--book-blur'])view.style.removeProperty(k)
+  paint()
   journey.setAttribute('href','#lab')
   hero.inert=false;objects.inert=true
   sea.framed=false;sea.sceneRatio=0;sea.dispatchEvent(new Event('reframe'))

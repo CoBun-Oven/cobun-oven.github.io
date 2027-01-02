@@ -91,17 +91,26 @@ console.log(await client.models.list());`};
    ['#092e40','#247887','#a8e3cb','#206072','#0b2639','#aafcea']
   ]
   const noise=i=>{const x=sin(i*437.77)*892.23;return x-Math.floor(x)}
+  // Only the product detail page scrubs between skies. The home and gallery
+  // keep their discrete themes and need no extra animation driver.
+  let coast
+  function blend(a,b,t){
+   return '#'+[1,3,5].map(i=>{
+    const from=parseInt(a.slice(i,i+2),16),to=parseInt(b.slice(i,i+2),16)
+    return Math.round(from+(to-from)*t).toString(16).padStart(2,'0')
+   }).join('')
+  }
   const paint=scene(shore,(g,w,h,t)=>{
-   const theme=Number(hearth.dataset.skyline)||0
-   const [sky,haze,light,far,ink,glow]=skies[theme]
-   const dusk=theme===1,tide=theme===2
+   const position=coast?.position??(Number(hearth.dataset.skyline)||0)
+   const [sky,haze,light,far,ink,glow]=coast?.colors||skies[position]
+   const dusk=1-Math.abs(1-position),tide=Math.max(0,position-1)
    const moving=hearth.classList.contains('flow')
-   const y=h*.53,x=w*(tide ? .36 : dusk ? .56 : .47),r=Math.min(h*.082,w*.037)
+   const y=h*.53,x=w*(.47+.09*dusk-.11*tide),r=Math.min(h*.082,w*.037)
    const band=g.createLinearGradient(0,0,0,h)
    for(const [at,tint] of [[0,sky],[.36,haze],[.53,light],[.54,far],[.84,ink],[1,ink]])band.addColorStop(at,tint)
    g.fillStyle=band;g.fillRect(0,0,w,h)
    g.save()
-   const cy=y-r*(dusk?1.2:2.75)
+   const cy=y-r*(2.75-1.55*dusk)
    const halo=g.createRadialGradient(x,cy,0,x,cy,9*r)
    halo.addColorStop(0,glow+'a3');halo.addColorStop(1,light+'00')
    g.fillStyle=halo;g.fillRect(0,0,w,y)
@@ -112,17 +121,20 @@ console.log(await client.models.list());`};
     cloud.addColorStop(0,light+'00');cloud.addColorStop(.5,light+'26');cloud.addColorStop(1,light+'00')
     g.fillStyle=cloud;g.fillRect(w*u-half,y*(.46+.43*noise(i+12)),half*2,.6+noise(i)*1.6)
    }
-   if(!tide){
+   if(tide<1){
+    g.globalAlpha=1-tide
     g.fillStyle=glow;g.beginPath()
-    if(dusk)g.arc(x,cy,r*1.35,0,2*pi)
+    if(dusk===1)g.arc(x,cy,r*1.35,0,2*pi)
     else {
-     g.arc(x,cy,r,-1.48,3.04)
-     g.bezierCurveTo(x-r*.29,cy+r*.57,x+r*.58,cy-r*.34,x+r*Math.cos(-1.48),cy+r*Math.sin(-1.48))
+     const radius=r*(1+.35*dusk)
+     g.arc(x,cy,radius,-1.48,3.04)
+     g.bezierCurveTo(x-radius*(.29+.77*dusk),cy+radius*(.57-1.1*dusk),
+      x+radius*(.58-1.12*dusk),cy-radius*(.34+.71*dusk),x+radius*cos(-1.48),cy+radius*sin(-1.48))
     }
     g.fill()
    }
    for(let i=0;i<80;i++){
-    g.globalAlpha=(.45+.34*sin(i+t*.9))*(dusk ? .3 : 1)
+    g.globalAlpha=(.45+.34*sin(i+t*.9))*(1-.7*dusk)
     g.fillStyle=glow;g.fillRect(noise(i)*w,noise(i+382)*y*.78,1,1)
    }
    g.restore()
@@ -138,6 +150,7 @@ console.log(await client.models.list());`};
    }
    g.globalAlpha=1
    if(tide){
+    g.globalAlpha=tide
     for(let i=0;i<7;i++){
      g.beginPath()
      for(let j=0;j<=100;j++){
@@ -147,6 +160,7 @@ console.log(await client.models.list());`};
      g.lineWidth=.7;g.strokeStyle=glow+'66';g.stroke()
     }
    }
+   g.globalAlpha=1
    function headland(right,span,high,base,fill){
     g.beginPath()
     for(let i=0;i<=120;i++){
@@ -173,6 +187,18 @@ console.log(await client.models.list());`};
    g.restore()
   })
   // Static scenes still need to reflect a new selection.
+  if($('.ledger'))hearth.addEventListener('coast',event=>{
+   const position=event.detail
+   const i=Math.min(1,Math.floor(position)),ratio=position-i
+   const colors=skies[i].map((c,j)=>blend(c,skies[i+1][j],ratio))
+   coast={position,colors}
+   const night=['#1a2739','#352334','#0b2835']
+   const glint=['#ffe3ae','#ffda9c','#b8f1e7']
+   hearth.style.setProperty('--night',blend(night[i],night[i+1],ratio))
+   hearth.style.setProperty('--glint',blend(glint[i],glint[i+1],ratio))
+   hearth.style.setProperty('--shore',colors[4])
+   paint()
+  })
   new MutationObserver(paint).observe(hearth,{attributes:true,attributeFilter:['data-skyline']})
  }
 })();

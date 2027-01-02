@@ -39,7 +39,7 @@ jobs:
         run: |
           publish=true
           if [ "${{ github.event_name }}" = schedule ] &&
-            curl -fsSL --max-time 20 https://cobun-oven.github.io/updates/feed.json -o "$RUNNER_TEMP/published.json" &&
+            curl -fsSL --max-time 20 https://cobun.tech/updates/feed.json -o "$RUNNER_TEMP/published.json" &&
             cmp -s "$RUNNER_TEMP/published.json" dist/updates/feed.json
           then
             publish=false

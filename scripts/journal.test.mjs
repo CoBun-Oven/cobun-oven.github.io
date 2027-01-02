@@ -84,3 +84,22 @@ test('Transient failures restart sync and persistent outages stop after three at
  await assert.rejects(sync(()=>{calls++;throw Error('HTTP 503')},skip),/HTTP 503/)
  assert.equal(calls,3)
 })
+
+test('Editorial picks use their own order without changing the feed or creating duplicate items',()=>{
+ const rows=build([post,{...post,slug:'older',date:'2026-10-01',spotlight:1},
+  {...post,slug:'recent',date:'2026-10-02',spotlight:2}])
+ const html=digest(rows,products)
+ assert.ok(html.includes('/older/')&&html.indexOf('/older/')<html.indexOf('/recent/'))
+ assert.ok(!html.includes('/letter/'))
+ assert.equal(JSON.parse(feeds(rows).get('feed.json')).items[0].id,'letter')
+ for(const spotlight of [-1,0,1.5,'1'])assert.throws(()=>build([{...post,spotlight}]))
+})
+
+test('Only the corresponding CoBun story gets an interactive revision example',()=>{
+ const article={...post,category:'product',product:'cobun',demo:'revision'}
+ const pages=new Map()
+ buildJournal((path,kind,html)=>pages.set(path,html),build([article]),products,topics)
+ assert.match(pages.get('updates/letter'),/class="revisionPrompt"/)
+ assert.throws(()=>build([{...article,product:'hearth'}]))
+ assert.throws(()=>build([{...article,demo:'missing'}]))
+})

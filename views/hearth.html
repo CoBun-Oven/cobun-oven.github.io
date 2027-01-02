@@ -3,17 +3,30 @@
 <h2 class="pitch">{{pitch}}</h2>
 {{intro}}
 <div class="actions">{{action}}<button class="line" id="connect" data-cn="查看接入代码">See API code</button></div>
-{{news}}</div>
+<a class="usageLink" href="#cost"><span data-cn="看看费用明细">See cost breakdown</span> ↓</a>{{news}}</div>
 <div class="ember">
 <div class="promptbox">
-<div class="meter"><label><span data-cn="模拟模型">Demo model</span><select id="model"><option value="0">Swift</option><option value="1">Lyric</option></select></label><span id="usage" role="status"></span></div>
+<div class="meter"><div class="modelPicker"><span class="modelLabel" data-cn="模型">Model</span><div class="modelSeg" role="group" aria-label="Model" data-label="模型"><button type="button" data-model="0" aria-pressed="true">Swift</button><button type="button" data-model="1" aria-pressed="false">Lyric</button></div><select id="model" class="srOnly" aria-label="Model" data-label="模型"><option value="0">Swift</option><option value="1">Lyric</option></select></div><span id="usage" role="status"></span></div>
 <div class="verse"><p id="result" role="status"></p><div class="seascape" aria-hidden="true"><canvas id="fire"></canvas></div><button id="put" data-cn="写在首页" hidden>Send to the sea</button></div>
 <div class="desk"><div class="options"><button data-poem="0" aria-pressed="true" data-cn="月亮">Moon</button><button data-poem="1" aria-pressed="false" data-cn="余晖">Dusk</button><button data-poem="2" aria-pressed="false" data-cn="潮汐">Tide</button></div>
 <button id="send" data-cn="发送请求">Send request</button></div>
-<div class="note" role="status"><span id="receipt"></span><span data-cn="模拟请求，不扣费">Demo request, no charge</span></div></div>
+<div class="note" role="status"><span id="receipt"></span></div></div>
 <div class="sdk" hidden><button class="exit-code" data-cn="返回演示">Back to demo</button>
 <div class="codebox"><div class="row"><span data-cn="查询可用模型">List available models</span><button id="copy" data-cn="复制">Copy</button></div>
 <pre><code id="code"></code></pre>
 </div>
 <div class="seg"><button data-sdk="python" aria-pressed="true">Python</button><button data-sdk="js" aria-pressed="false">Node.js</button></div></div></div>
-</article>
+</article><section class="wrap afterword costStory" id="cost">
+<div><h2 data-cn="一行诗，花了多少？">What does a verse cost?</h2>
+<p data-cn="提问算输入，回诗算输出，两边各有各的单价">Your prompt counts as input and the verse as output, each with its own rate</p>
+<a id="toElma" href="/products/elma/?verse=00#elmaDemo"><span data-cn="把这句诗带去 Elma">Continue the verse in Elma</span> →</a></div>
+<div class="ledger">
+<blockquote id="billVerse" hidden></blockquote>
+<div class="tally"><span id="rateName"></span><span id="rateState"></span></div>
+<div class="tokenBar" aria-hidden="true"><i></i></div>
+<div class="tally"><span data-cn="输入">Input</span><span id="inputRate"></span><strong id="inputCost"></strong></div>
+<div class="tally"><span data-cn="输出">Output</span><span id="outputRate"></span><strong id="outputCost"></strong></div>
+<div class="tally sum"><span id="rateTokens"></span><strong id="rateTotal"></strong></div>
+<small data-cn="示例单价按每百万 token 计，演示不扣费">Sample rates in USD per million tokens · No charge</small>
+</div>
+</section>

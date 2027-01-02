@@ -1,12 +1,16 @@
 <div class="passage">
   <div id="atelier" tabindex="-1"></div>
   <div class="roomView">
-    <div class="chamber" aria-hidden="true">
-      <img id="interior" alt="">
-      <canvas id="woodFire" width="164" height="170"></canvas>
+    <div class="roomLens">
+      <div class="chamber" aria-hidden="true">
+        <img id="interior" alt="">
+        <img id="bookMemory" src="/media/study-memory.png?v=38a" alt="" width="456" height="210" decoding="async" draggable="false" hidden>
+        <canvas id="woodFire" width="164" height="170"></canvas>
+      </div>
+      {{home}}
+      <canvas id="motes" aria-hidden="true"></canvas>
     </div>
-    {{home}}
-    <canvas id="motes" aria-hidden="true"></canvas>
+    <div class="roomVeil" aria-hidden="true"></div>
     <section class="objects" inert aria-label="Lakeside study" data-label="湖畔研究室">
       <a class="spot painting" href="#top" aria-label="Back to the sea" data-label="回到海边"></a>
       <a class="spot casement" href="/about/" aria-label="About us" data-label="关于我们"></a>

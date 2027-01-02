@@ -29,6 +29,16 @@ try{
  assert(page('products/fixture-2').includes('/updates/post-for-product/'))
  assert(!page('products/fixture-1').includes('versionNote'))
  assert(!page('updates/category/research').includes('href="/updates/cobun-v'))
+ // The complete directory stays reachable even as featured products accumulate.
+ const footer=()=>page('').split('<footer>')[1].split('</footer>')[0]
+ assert.match(footer(),/href="\/products\/"[^>]*><span data-cn="全部产品">All products/)
+ fs.appendFileSync(join(cwd,'catalog.mjs'),`
+ for(const item of products.filter(p=>p.slug.startsWith('fixture-')))item.featured=100
+ `)
+ run()
+ assert.equal((footer().match(/href="\/products\/[^"]+\/"/g)||[]).length,3)
+ assert.doesNotMatch(footer(),/fixture-/)
+ assert(page('products/page/3').includes('fixture-15'))
  fs.writeFileSync(join(cwd,'catalog.mjs'),base)
  run()
  assert(!fs.existsSync(join(cwd,'dist/products/page/3/index.html')))
